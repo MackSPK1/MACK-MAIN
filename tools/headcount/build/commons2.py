@@ -58,6 +58,9 @@ TYP={
 }
 def run(sheet,rooms,box):
     fx=cfx(D+'src/'+sheet+'.pdf',box)
+    # Rev 3 (Checklist s.13, Rod Dec 6 late): only pendants, fans and diffusers obstruct. A-601/A-603 show
+    # surface downlights and 4/8 ft strips only (no pendants or fans), so diffusers ('D') are all that's kept.
+    fx=[f for f in fx if f[0]=='D']
     res=[]; summary=[]
     for name,(rects,haz,t) in rooms.items():
         half=7 if haz=='LH' else 5.7

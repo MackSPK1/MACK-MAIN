@@ -2,7 +2,7 @@ import os; C4=os.environ.get('C4', os.path.dirname(os.path.dirname(os.path.abspa
 import sys,json; sys.path.insert(0,C4+'build')
 from rooms import full
 from solver import solve
-from fixtures import fixtures, diffusers
+from fxclass import obstructions
 from heads import U
 D=C4+''
 cr=json.load(open(D+'crops.json'))
@@ -11,7 +11,8 @@ only=sys.argv[1:]
 for u,d in U.items():
     if only and u not in only: continue
     box=cr[u]; src=D+'src/'+d['sheet']+'.pdf'
-    fx=[f for f in fixtures(src,box) if f[0]=='C']+diffusers(src,box)  # strips off in units: only false hits (windows/shelving)
+    # Rev 3: obstructions only (island pendants + diffusers); surface downlights A1/B dropped (Checklist s.13, Rod Dec 6 late)
+    fx,_cl=obstructions(src,D+'png/U_'+d['sheet']+'-1.png',box)
     pts=[]; notes=[]
     for room,rects in full(u).items():
         a=solve(rects,fx); b=solve(rects,[])

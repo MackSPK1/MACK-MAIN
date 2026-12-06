@@ -31,6 +31,9 @@ The working folder needs:
 | Script | What it does |
 |---|---|
 | `build/rooms.py` | Traced room rectangles per unit type. `full(u)` returns full-sheet pixels. 2C-ACC uses 2C. |
+| `build/fxclass.py` | Rev 3: tags each RCP light symbol (PEND / DL / DL36 / BG); `obstructions()` returns pendants + diffusers for the solver. |
+| `build/sep3.py` | Rev 3: 6 ft check per space (same room, or no wall between), plus the `DOORWAY` list. |
+| `build/gapcheck.py` | Rev 3: gap check, numbers only, all units and commons. |
 | `build/fixtures.py` | `fixtures(pdf, box)` finds circles ('C') and strips ('S'); `diffusers(pdf, box)` finds X-box diffusers ('D'). |
 | `build/solver.py` | `solve(rects, fx, ppf, half_ft, clear_ft, minsep_ft, …, excl)` is the coverage solver: square coverage at half-spacing, 0.25 ft sampling, 1 head → 2-head pair search → randomized greedy (40 seeds), grid snap, pruning. `excl` = other heads to stay 6 ft from. |
 | `build/solve_units.py` | Solves every unit room with and without fixtures. Extra heads are F; Laundry is I. Writes `fx/solved.json`. |
@@ -44,8 +47,14 @@ The working folder needs:
 
 Head types: P pendent, I intermediate (laundry), F fixture-driven extra (base bid), D dry pendent (canopy), M balcony dry sidewall (maybe), Q maybe pendent.
 
-## Known to-do before Rev 3 (as of Dec 6, 2026)
+## Rev 3 (Dec 6, 2026, late) - what changed
 
-1. **Fixture filter.** Per the A-110 legend, a surface-mounted LED downlight is a bold open ring (about 27/22 px rings, no center dot). A decorative pendant is a thin 36 px ring with a 4 px center dot. Only pendants, ceiling fans and diffusers are obstructions. Living room fixtures (36 px with a dot) are pendants. Bath and kitchen fixtures (15 px disc, 12 px ring, 6 px dot) are not identified yet: compare them against the legend or flag them for Rod. Strips and troffers are not obstructions.
-2. **6 ft rule is per space.** Heads must be 6 ft or more apart unless a full-height wall separates them. `sep2.pairs()` currently checks every pair globally. Change it to check same-room pairs plus pairs in open-plan rooms with no wall between them (rooms.py splits some kitchen/living areas into separate rectangles).
-3. Then re-run `solve_units.py` and `commons2.py`, then the 6 ft check, the gap check (must be 0 gaps), `build2.py`/`cover2.py`/`coverage.py`. Split the PDF into parts under about 7 MB and upload them one at a time.
+1. **Fixture filter** (`build/fxclass.py`). Each RCP light symbol is tagged against the A-110 ceiling legend, the E-001 luminaire schedule and the E-30x unit tags. 15 px bold ring with an open center = A1 7 in. surface downlight (dropped). 36 px bold ring = B 12 in. surface downlight (dropped; 36 px = 12 in. at 1/4 in.). 15 px ring with a center dot = C kitchen island pendant (obstruction). The center dot is read off the 144 dpi render because both 15 px kinds share the same vector disc. Diffusers are still obstructions. Commons (`commons2.py`) keep diffusers only: A-601/A-603 show surface downlights and strips, no pendants or fans.
+2. **6 ft check per space** (`build/sep3.py`). Same-room pairs always count. Cross-room pairs count unless a wall line crosses the segment on the render. `DOORWAY` lists pairs checked by eye that pass through a door in a full-height wall. Commons walls at 1/8 in. are thin gray lines the test misses; those pairs were checked by eye and are listed on the cover.
+3. **Gap check** (`build/gapcheck.py`): every room on a half-spacing/32 grid (3 in. in units). Rev 3: 0 gaps, all 13 unit types and both commons sheets.
+4. 2C / 2C-ACC Den is open to the entry: the Den head was re-solved with the entry heads excluded (moved 1.5 ft). That edit is in `fx/solved.json`; re-running `solve_units.py` alone would undo it, so redo it after any re-solve.
+5. Output: `build2.py` and `coverage.py` compress content streams (66 MB down to 21 MB). Split into parts under 7 MB with pypdf.
+
+Rev 3 totals: units 1,246 (P 1,127 + I 105 + F 14), floor 1 58 wet + 4 dry canopy + 2 FCC maybes, floors 2-8 27 x 7 = 189. Base 1,497 excluding stairs. Balcony maybes 147.
+
+Open: surface-light code flag (residential obstruction text reads against the house rule); kitchen island pendant hang height; the commons room outlines are traced approximations.

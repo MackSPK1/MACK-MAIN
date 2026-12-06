@@ -4,7 +4,7 @@ B=C4+'build/'
 sys.path.insert(0,B)
 src=open(B+'build2.py').read()
 pre=src[:src.index('w=PdfWriter()')]
-ns={}; sys.argv=['x','/dev/null','x']; exec(pre,ns)
+ns={'__file__':B+'build2.py','__name__':'cov'}; sys.argv=['x','/dev/null','x']; exec(pre,ns)
 from rooms import full
 from commons2 import F1 as R1, TYP as RT
 from reportlab.lib.colors import Color
@@ -65,5 +65,7 @@ for sheet,rooms in (('A-601',R1),('A-603',RT)):
         note(c,f'{sheet} - COVERAGE TEST (LH 14 x 14, OH ~11.4 x 11.4)',['Green square = what each head covers, clipped to the room.','RED = floor no head covers (gap). Dashed blue = room as Claude traced it.',f'Gaps found: {"NONE" if g==0 else g}'])
     w.add_page(ns['merged'](sheet,f))
 out=C4+'cov_raw.pdf'
+for _pg in w.pages: _pg.compress_content_streams(level=9)
+w.compress_identical_objects(remove_identicals=True, remove_orphans=True)
 with open(out,'wb') as fh: w.write(fh)
 print(report)
