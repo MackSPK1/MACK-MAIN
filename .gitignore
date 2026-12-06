@@ -1,0 +1,6 @@
+tools/headcount/src/
+tools/headcount/png/
+tools/headcount/chk/
+__pycache__/
+*.pdf
+*.png
