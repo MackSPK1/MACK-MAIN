@@ -32,8 +32,9 @@ def pairs(pts,ppf,png,minsep=6.0):
         else: bad.append((round(d,1),i,j,'no wall found'))
     return sorted(bad),sorted(ok)
 
-# Pairs checked by eye on the renders (Dec 6, Rev 3): the segment ran through a door
-# opening in a full-height wall, so the wall exception applies. Listed for Rod's review.
+# House rule (Rod, Dec 6): doors count as walls - assume every door is closed and part of the wall.
+# Pairs below were checked by eye on the renders (Rev 3): the segment ran through a door, so the
+# wall exception applies. A doorway or cased opening with no door is NOT a wall (e.g. 2C Den).
 DOORWAY={('1A','Bath','WIC'),('1F','Laundry','Liv/Kit/Hall/Entry'),('2B','Closet 03','Hall/Entry/Kit/Liv'),
          ('2C','M.Bath','M.Bed'),('2C-ACC','M.Bath','M.Bed')}
 def doorway(u,r1,r2): return (u,r1,r2) in DOORWAY or (u,r2,r1) in DOORWAY
