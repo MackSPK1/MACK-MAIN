@@ -11,28 +11,34 @@ from commons2 import F1 as R1, TYP as RT
 from reportlab.lib.colors import Color
 from pypdf import PdfWriter
 P=lambda x,y:(x/2.0, ns['H']-y/2.0)
+THROW=2**0.5  # circle radius = half-spacing x sqrt 2: just reaches the corners of the listed square
+CIRC=os.environ.get('COV_CIRCLE','1')!='0'   # COV_CIRCLE=0: squares only
 def isect(a,b):
     x0,y0=max(a[0],b[0]),max(a[1],b[1]); x1,y1=min(a[2],b[2]),min(a[3],b[3])
     return (x0,y0,x1,y1) if x1>x0 and y1>y0 else None
-THROW=2**0.5  # circle radius = half-spacing x sqrt(2): reaches the corners of the listed square
 def cov(c,rooms,pts,half_of):
-    """Each head: a circle at its true throw (half-diagonal of its listed square), clipped to its room.
-    Gap check is run twice: against the listed square (the code test; red cells) and against the circle.
-    Returns (square_gaps, circle_gaps)."""
+    """Default (Rod, Dec 8): green = listed square per head, clipped to the room; red cells = gaps
+    against the listed square (the code test). Optional faint dashed circle at half-spacing x sqrt 2
+    (corner reach), clipped to the room - a visual only, never credited. Returns (square_gaps, circle_gaps)."""
     gaps=0; cgaps=0
     for name,rects in rooms.items():
         hs=[p for p in pts if p[3]==name and p[2] in 'PIFDQ']
         half=half_of(name); R=half*THROW
+        c.setFillColor(Color(0,0.6,0.2,alpha=0.16)); c.setStrokeColor(Color(0,0.5,0.15,alpha=0.6)); c.setLineWidth(0.8)
         for x,y,t,_ in hs:
-            c.saveState()
-            cp=c.beginPath()
+            sq=(x-half,y-half,x+half,y+half)
             for r in rects:
-                X0,Y1=P(r[0],r[1]); X1,Y0=P(r[2],r[3]); cp.rect(X0,Y0,X1-X0,Y1-Y0)
-            c.clipPath(cp,stroke=0,fill=0,fillMode=0)  # non-zero: union of the room's rectangles
-            X,Y=P(x,y)
-            c.setFillColor(Color(0,0.6,0.2,alpha=0.16)); c.setStrokeColor(Color(0,0.5,0.15,alpha=0.6)); c.setLineWidth(0.8)
-            c.circle(X,Y,R/2.0,fill=1,stroke=1)
-            c.restoreState()
+                q=isect(sq,r)
+                if q:
+                    X0,Y1=P(q[0],q[1]); X1,Y0=P(q[2],q[3]); c.rect(X0,Y0,X1-X0,Y1-Y0,fill=1,stroke=1)
+        if CIRC:
+            for x,y,t,_ in hs:
+                c.saveState(); cp=c.beginPath()
+                for r in rects:
+                    X0,Y1=P(r[0],r[1]); X1,Y0=P(r[2],r[3]); cp.rect(X0,Y0,X1-X0,Y1-Y0)
+                c.clipPath(cp,stroke=0,fill=0,fillMode=0)
+                X,Y=P(x,y); c.setStrokeColor(Color(0,0.45,0.15,alpha=0.45)); c.setLineWidth(0.7); c.setDash(5,4)
+                c.circle(X,Y,R/2.0,fill=0,stroke=1); c.restoreState()
         # gap check on a half/16 grid (6 in. in units)
         step=half/16
         for r in rects:
@@ -95,7 +101,7 @@ for u in [x for x in ['1A','2D','3A'] if x in ns['SOLV']]:
         if REV: clear_zones(c,[f for f in ns['SOLV'][u]['fx'] if any(r[0]-60<f[1]<r[2]+60 and r[1]-60<f[2]<r[3]+60 for rr in full(u).values() for r in rr)])
         for x,y,t,_ in pts: ns['head'](c,x,y,t)
         report.append((u,g,cg))
-        note(c,f'UNIT {u} - COVERAGE TEST (16 x 16 heads, 11.3 ft throw circles)',['Green circle = each head\'s throw: 11.3 ft radius (corner reach of its 16 x 16 listing),','  clipped to the room. Darker green = overlap.','Listed coverage is still the 16 x 16 square. Circle past the square sides is not credited.','RED = floor outside every head\'s listed square (gap). Dashed blue = room as Claude traced it.',f'Gaps, listed square: {"NONE" if g==0 else g}.  Gaps, throw circle: {"NONE" if cg==0 else cg}.','Balcony dry sidewalls (maybes) not shaded.']+(['Dashed orange = fixture keep-out (Dec 7 rule: 4 x widest, 36 in. max, to the edge).','Orange F = head added to clear a fixture.'] if REV else [])+[f'!! {n}' for n in ns['SOLV'][u].get('notes',[]) if 'Rod call' in n])
+        note(c,f'UNIT {u} - COVERAGE TEST (16 x 16 listed per head)',['Green square = each head\'s listed coverage, 16 x 16 (8 ft each way), clipped to the room.','  Darker green = overlap. RED = floor outside every square (gap).']+(['Dashed green circle = 11.3 ft corner reach of the 16 x 16. Visual only, NOT credited.'] if CIRC else [])+['Dashed blue = room as Claude traced it.',f'Gaps (listed square): {"NONE" if g==0 else g}.','Balcony dry sidewalls (maybes) not shaded.']+(['Dashed orange = fixture keep-out (Dec 7 rule: 4 x widest, 36 in. max, to the edge).','Orange F = head added to clear a fixture.'] if REV else [])+[f'!! {n}' for n in ns['SOLV'][u].get('notes',[]) if 'Rod call' in n])
     w.add_page(page(ns['U'][u]['sheet'],f))
 for sheet,rooms in (('A-601',R1),('A-603',RT)):
     pts=[tuple(p) for p in ns['COM'][sheet]['pts']]
@@ -104,7 +110,7 @@ for sheet,rooms in (('A-601',R1),('A-603',RT)):
         g,cg=cov(c,{k:v[0] for k,v in rooms.items()},pts,lambda n:(5.7 if rooms[n][1]=='OH' else 7)*18)
         for x,y,t,_ in pts: ns['head'](c,x,y,t)
         report.append((sheet,g,cg))
-        note(c,f'{sheet} - COVERAGE TEST (throw circles by hazard)',['Green circle = each head\'s throw, clipped to the room. Darker green = overlap.','  LH 14 x 14 spacing: 9.9 ft radius.  OH ~11.4 x 11.4 spacing: 8.1 ft radius.','Listed coverage is still the square. Circle past the square sides is not credited.','RED = floor outside every head\'s square (gap). Dashed blue = room as Claude traced it.',f'Gaps, square: {"NONE" if g==0 else g}.  Gaps, throw circle: {"NONE" if cg==0 else cg}.'])
+        note(c,f'{sheet} - COVERAGE TEST (LH 14 x 14, OH ~11.4 x 11.4)',['Green square = what each head covers, clipped to the room. Darker green = overlap.']+(['Dashed green circle = corner reach (LH 9.9 ft, OH 8.1 ft). Visual only, NOT credited.'] if CIRC else [])+['RED = floor no head covers (gap). Dashed blue = room as Claude traced it.',f'Gaps (listed square): {"NONE" if g==0 else g}.'])
     w.add_page(page(sheet,f))
 out=ARGV[ARGV.index('--out')+1] if '--out' in ARGV else C4+'cov_raw.pdf'
 for _pg in w.pages: _pg.compress_content_streams(level=9)
