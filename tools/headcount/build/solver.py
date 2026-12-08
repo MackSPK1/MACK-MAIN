@@ -3,6 +3,8 @@ def obst_dist(X,Y,fx):
     d=np.full(X.shape,1e9)
     for f in fx:
         if f[0]=='C': dd=np.hypot(X-f[1],Y-f[2])-0  # to center (fixture center rule)
+        elif f[0]=='E':  # Rev 4 (Dec 7 rule): ['E',cx,cy,w,h,clear_px]; distance to nearest edge minus that fixture's clearance
+            w,h=f[3],f[4]; dd=np.hypot(np.maximum(abs(X-f[1])-w/2,0),np.maximum(abs(Y-f[2])-h/2,0))-f[5]
         else:
             w,h=f[4],f[5]; dd=np.hypot(np.maximum(abs(X-f[1])-w/2,0),np.maximum(abs(Y-f[2])-h/2,0))
         d=np.minimum(d,dd)

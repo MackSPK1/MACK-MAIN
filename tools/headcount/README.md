@@ -62,3 +62,15 @@ Open: surface-light code flag (residential obstruction text reads against the ho
 ## Rev 3.1 (Dec 8, 2026) - coverage circles
 
 Coverage pages show each head's throw as a circle in place of the listed square (Rod, Dec 8). Radius = half the listed spacing x sqrt 2, so the circle just reaches the corners of the listed square. Listed coverage is still the square: the part of a circle past the square's sides is not credited, so the red gap cells are still checked against the square. The note box reports both checks. Rev 3 Part 1 and Part 2 redrawn with `--restamp`: 0 gaps both ways.
+
+## Rev 4 DRAFT (Dec 8, 2026) - Dec 7 fixture rule, sample units
+
+- `build/fxrule.py`: Dec 7 house rule as per-fixture clearance to the nearest edge: A1 7 in. = 28 in., B 12 in. = 36 in., pendants and strips = 36 in. (pendant size not read off E-001 - max assumed, [VERIFY]). Diffusers unchanged (2.75 ft to edge).
+- `build/solver.py`: new fixture kind `['E',cx,cy,w,h,clear_px]`; call `solve(..., clear_ft=0)`.
+- `build/solve_rev4.py [units]`: re-solve plus the sep3 6 ft repair (re-solve one room of a pair with the other room's heads held 6 ft away). Writes `fx/solved_rev4.json`; Rev 3 `fx/solved.json` untouched. `HALF=9` / `HALF=10` = 18x18 / 20x20 listing what-if.
+- `build/coverage.py`: `SOLV=fx/solved_rev4.json REV='Rev 4 DRAFT 12/8/26'` draws a re-solve with dashed orange keep-out zones.
+- Source sheets rebuilt for 1A, 2D, 3A, A-601, A-603 by stripping the overlay off the Rev 3 coverage pages (src/ and png/ stay out of git).
+- **S canopy fixed** (`commons2.py`, `fx/commons_solved.json`): was traced ~5.5 ft west and ~2.5 ft short of the slatted soffit; now mirrors the N canopy. Still 2 dry pendents, 0 gaps.
+
+Sample units (Rev 3 -> Rev 4, 16x16): 1A 7 -> 8, 2D 17 -> 17, 3A 20 -> 24 (44 -> 49). Adds are bedrooms with a centered B 12 in. downlight: the 36 in. keep-out pushes the head 3.5 ft off center and one 16x16 head no longer reaches the far wall. What-if, same rule: 18x18 listing 44, 20x20 listing 40. 0 gaps, 0 open 6 ft pairs. Flag: 3A Vest/closet has no spot clear of its fixture.
+Commons not re-solved: standard spray heads, residential fixture rule doesn't apply.

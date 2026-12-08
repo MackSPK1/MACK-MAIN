@@ -69,15 +69,33 @@ def page(sheet,fn):
     b=io.BytesIO(); cc=_cv.Canvas(b,pagesize=(ns['W'],ns['H'])); fn(cc); cc.save(); b.seek(0)
     from pypdf import Transformation
     pg.merge_transformed_page(PdfReader(b).pages[0],Transformation().translate(-1296,-864)); return pg
+# SOLV=fx/solved_rev4.json REV='Rev 4 DRAFT 12/8/26': draw a re-solve instead of Rev 3, with fixture clearance zones
+SOLVF=os.environ.get('SOLV'); REV=os.environ.get('REV')
+if SOLVF: ns['SOLV']=json.load(open(os.path.join(C4,SOLVF)))
+if REV:
+    def _stamp(c,sheet):
+        c.setFillColor(ns['RED']); c.setFont('Helvetica-Bold',22); c.drawString(60,ns['H']-42,ns['STAMP'])
+        c.setFont('Helvetica',12); c.setFillColor(Color(0,0,0))
+        c.drawString(60,ns['H']-60,'Mack Plumbing & Fire Suppression - Commerce IV - Head Count Markup '+REV+' - '+sheet+' - locations approximate')
+    ns['stamp']=_stamp
+def clear_zones(c,fx):
+    # Rev 4 'E' fixtures: dashed orange = keep-out (fixture grown by its clearance, to the edge)
+    c.saveState(); c.setStrokeColor(Color(0.95,0.45,0,alpha=0.9)); c.setLineWidth(1); c.setDash(3,2)
+    for f in fx:
+        if f[0]!='E': continue
+        X,Y=P(f[1],f[2]); w=f[3]/2+f[5]; h=f[4]/2+f[5]   # half sizes, px
+        c.roundRect(X-w/2,Y-h/2,w,h,f[5]/2,stroke=1,fill=0)
+    c.restoreState()
 w=PdfWriter(); report=[]
-for u in ['1A','2D','3A']:
+for u in [x for x in ['1A','2D','3A'] if x in ns['SOLV']]:
     pts=[tuple(p) for p in ns['SOLV'][u]['pts']]
     def f(c,u=u,pts=pts):
         ns['stamp'](c,'UNIT '+u+' - COVERAGE TEST')
         g,cg=cov(c,full(u),pts,lambda n:288)
+        if REV: clear_zones(c,[f for f in ns['SOLV'][u]['fx'] if any(r[0]-60<f[1]<r[2]+60 and r[1]-60<f[2]<r[3]+60 for rr in full(u).values() for r in rr)])
         for x,y,t,_ in pts: ns['head'](c,x,y,t)
         report.append((u,g,cg))
-        note(c,f'UNIT {u} - COVERAGE TEST (16 x 16 heads, 11.3 ft throw circles)',['Green circle = each head\'s throw: 11.3 ft radius (corner reach of its 16 x 16 listing),','  clipped to the room. Darker green = overlap.','Listed coverage is still the 16 x 16 square. Circle past the square sides is not credited.','RED = floor outside every head\'s listed square (gap). Dashed blue = room as Claude traced it.',f'Gaps, listed square: {"NONE" if g==0 else g}.  Gaps, throw circle: {"NONE" if cg==0 else cg}.','Balcony dry sidewalls (maybes) not shaded.'])
+        note(c,f'UNIT {u} - COVERAGE TEST (16 x 16 heads, 11.3 ft throw circles)',['Green circle = each head\'s throw: 11.3 ft radius (corner reach of its 16 x 16 listing),','  clipped to the room. Darker green = overlap.','Listed coverage is still the 16 x 16 square. Circle past the square sides is not credited.','RED = floor outside every head\'s listed square (gap). Dashed blue = room as Claude traced it.',f'Gaps, listed square: {"NONE" if g==0 else g}.  Gaps, throw circle: {"NONE" if cg==0 else cg}.','Balcony dry sidewalls (maybes) not shaded.']+(['Dashed orange = fixture keep-out (Dec 7 rule: 4 x widest, 36 in. max, to the edge).','Orange F = head added to clear a fixture.'] if REV else [])+[f'!! {n}' for n in ns['SOLV'][u].get('notes',[]) if 'Rod call' in n])
     w.add_page(page(ns['U'][u]['sheet'],f))
 for sheet,rooms in (('A-601',R1),('A-603',RT)):
     pts=[tuple(p) for p in ns['COM'][sheet]['pts']]
