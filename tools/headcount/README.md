@@ -41,7 +41,7 @@ The working folder needs:
 | `build/sep2.py` | `fix(pts, rooms, fx, kw_of, ppf)` is the 6 ft repair: re-solves a room with the other rooms' heads excluded. |
 | `build/build2.py` | Draws the markup. `python3 -I build/build2.py out.pdf cover2.pdf` |
 | `build/cover2.py` | Cover: totals, multiplier table, Rod review list, plan quality, VERIFY, field check, assumptions. |
-| `build/coverage.py` | Coverage pages (green squares, red gaps) for sample units and commons. |
+| `build/coverage.py` | Coverage pages for sample units and commons: green throw circles per head (radius = half-spacing x sqrt 2: units 16x16 = 11.3 ft, LH 14x14 = 9.9 ft, OH ~11.4x11.4 = 8.1 ft), clipped to the room; red cells = gaps against the listed square. `--restamp OLD.pdf --out NEW.pdf` redraws on an existing coverage PDF when the plan sheets aren't in `src/`. |
 | `build/heads.py` | Rev 1 hand positions (balcony M positions still used), QTY per unit type, Rod's counts. |
 | older: `build.py`, `commons.py`, `cover.py`, `sep.py`, `review.py` | Rev 1 versions, kept for reference. |
 
@@ -58,3 +58,7 @@ Head types: P pendent, I intermediate (laundry), F fixture-driven extra (base bi
 Rev 3 totals: units 1,246 (P 1,127 + I 105 + F 14), floor 1 58 wet + 4 dry canopy + 2 FCC maybes, floors 2-8 27 x 7 = 189. Base 1,497 excluding stairs. Balcony maybes 147.
 
 Open: surface-light code flag (residential obstruction text reads against the house rule); kitchen island pendant hang height; the commons room outlines are traced approximations.
+
+## Rev 3.1 (Dec 8, 2026) - coverage circles
+
+Coverage pages show each head's throw as a circle in place of the listed square (Rod, Dec 8). Radius = half the listed spacing x sqrt 2, so the circle just reaches the corners of the listed square. Listed coverage is still the square: the part of a circle past the square's sides is not credited, so the red gap cells are still checked against the square. The note box reports both checks. Rev 3 Part 1 and Part 2 redrawn with `--restamp`: 0 gaps both ways.
