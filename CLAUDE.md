@@ -1,0 +1,29 @@
+# MACK-MAIN
+
+Mack Fire Division code. Read this first; details are in `tools/headcount/README.md`.
+
+## What's here
+
+- `tools/headcount/` - sprinkler head count markup tools (Commerce IV pilot): room tracing, coverage solver, fixture classifier, 6 ft check, gap check, markup and coverage-page builders.
+- `fx/solved.json` = **Rev 3, the bid record** (Commerce IV bid Dec 7, 2026). Don't overwrite it.
+- `fx/solved_rev4.json` = Rev 4 DRAFT, Dec 7 fixture rule, sample units 1A / 2D / 3A only.
+- `fx/commons_solved.json` = commons (A-601 / A-603), S canopy fixed Dec 8.
+
+## Plan sheets are not in git
+
+`src/` (sheet PDFs) and `png/` (144 dpi renders) are gitignored. Without them:
+- runs: `build/gapcheck.py`, `build/coverage.py --restamp OLD.pdf --out NEW.pdf`
+- skips or fails: `build/solve_rev4.py`, `build/solve_units.py`, `build/build2.py`, `build/commons2.py`
+
+To get them: pull the GMP sheets from the bid folder (OneDrive: Estimating > SPK Bids > Commerce IV - Beachwood > 12-4-26 Commerce IV Geis > Bid Plans), or rebuild from a Rev 3 coverage/markup PDF by stripping the overlay (last `q 1 0 0 1 -1296 -864 cm` block of the page content), then render at 144 dpi. Names: `src/A-110_1A.pdf`, `png/U_A-110_1A-1.png`, `src/A-601.pdf`.
+
+## House rules baked into the tools
+
+- Coverage pages show the **listed square** (units 16 x 16, LH 14 x 14, OH ~11.4 x 11.4); gap check is on the square. Dashed circle = visual only (`COV_CIRCLE=0` to drop).
+- Fixture obstructions (Dec 7): 4 x widest dimension, 36 in. max, to the nearest edge (`build/fxrule.py`).
+- Heads 6 ft apart unless a full-height wall separates them; doors count as walls.
+- Check every traced outline against the sheet before solving (Dec 8 lesson).
+
+## Where the rest lives
+
+The master rules are in OneDrive, Fire Division Library (Plan Review and Takeoff Checklist s.13, Playbook audit log, Lessons Learned). Job handoff: `Mack Bids - Commerce IV - Head Count Markup Handoff.md` in the bid folder's Claude outputs. The Library wins if this file and the Library disagree.
