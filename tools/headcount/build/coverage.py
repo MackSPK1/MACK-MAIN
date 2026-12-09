@@ -66,7 +66,9 @@ from pypdf import PdfReader
 RS=ARGV[ARGV.index('--restamp')+1] if '--restamp' in ARGV else None
 _old=iter(PdfReader(RS).pages) if RS else None
 def page(sheet,fn):
-    if not RS: return ns['merged'](sheet,fn)
+    if not RS:
+        from need import need; need([C4+'src/'+sheet+'.pdf'],'coverage build (or use --restamp OLD.pdf)')
+        return ns['merged'](sheet,fn)
     from pypdf.generic import ContentStream
     from reportlab.pdfgen import canvas as _cv
     pg=next(_old); data=pg.get_contents().get_data()
@@ -93,7 +95,8 @@ def clear_zones(c,fx):
         c.roundRect(X-w/2,Y-h/2,w,h,f[5]/2,stroke=1,fill=0)
     c.restoreState()
 w=PdfWriter(); report=[]
-for u in [x for x in ['1A','2D','3A'] if x in ns['SOLV']]:
+UNITS=os.environ.get('COV_UNITS','1A,2D,3A').split(',') if os.environ.get('COV_UNITS')!='all' else list(ns['U'])
+for u in [x for x in UNITS if x in ns['SOLV']]:
     pts=[tuple(p) for p in ns['SOLV'][u]['pts']]
     def f(c,u=u,pts=pts):
         ns['stamp'](c,'UNIT '+u+' - COVERAGE TEST')

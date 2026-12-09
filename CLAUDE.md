@@ -6,16 +6,16 @@ Mack Fire Division code. Read this first; details are in `tools/headcount/README
 
 - `tools/headcount/` - sprinkler head count markup tools (Commerce IV pilot): room tracing, coverage solver, fixture classifier, 6 ft check, gap check, markup and coverage-page builders.
 - `fx/solved.json` = **Rev 3, the bid record** (Commerce IV bid Dec 7, 2026). Don't overwrite it.
-- `fx/solved_rev4.json` = Rev 4 DRAFT, Dec 7 fixture rule, sample units 1A / 2D / 3A only.
+- `fx/solved_rev4.json` = Rev 4 DRAFT, Dec 7 fixture rule, all 13 unit types (units 1,498; base 1,749).
 - `fx/commons_solved.json` = commons (A-601 / A-603), S canopy fixed Dec 8.
 
 ## Plan sheets are not in git
 
 `src/` (sheet PDFs) and `png/` (144 dpi renders) are gitignored. Without them:
 - runs: `build/gapcheck.py`, `build/coverage.py --restamp OLD.pdf --out NEW.pdf`
-- skips or fails: `build/solve_rev4.py`, `build/solve_units.py`, `build/build2.py`, `build/commons2.py`
+- stops hard with a list of what's missing: `build/solve_rev4.py`, `build/solve_units.py`, `build/build2.py`, `build/commons2.py`
 
-To get them: pull the GMP sheets from the bid folder (OneDrive: Estimating > SPK Bids > Commerce IV - Beachwood > 12-4-26 Commerce IV Geis > Bid Plans), or rebuild from a Rev 3 coverage/markup PDF by stripping the overlay (last `q 1 0 0 1 -1296 -864 cm` block of the page content), then render at 144 dpi. Names: `src/A-110_1A.pdf`, `png/U_A-110_1A-1.png`, `src/A-601.pdf`.
+To get them: `python3 build/extract_src.py <Rev 3 markup PDFs>` (markup Parts 2-4 in the bid folder's Claude outputs carry all 13 unit sheets; Part 1 / coverage Part 2 carry A-601 and A-603), or pull the GMP sheets from the bid folder (OneDrive: Estimating > SPK Bids > Commerce IV - Beachwood > 12-4-26 Commerce IV Geis > Bid Plans), or rebuild from a Rev 3 coverage/markup PDF by stripping the overlay (last `q 1 0 0 1 -1296 -864 cm` block of the page content), then render at 144 dpi. Names: `src/A-110_1A.pdf`, `png/U_A-110_1A-1.png`, `src/A-601.pdf`.
 
 ## House rules baked into the tools
 

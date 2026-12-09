@@ -74,5 +74,6 @@ def run(sheet,rooms,box):
         print(sheet,name,haz,t,len(a),'nofix',nb,flags)
     return dict(pts=res,summary=summary,fx=fx)
 if __name__=='__main__':
+  from need import need; need([D+'src/A-601.pdf',D+'src/A-603.pdf'],'commons solve')
   out={'A-601':run('A-601',F1,(500,1050,4500,3050)),'A-603':run('A-603',TYP,(1050,1750,3900,2400))}
   json.dump(out,open(D+'fx/commons_solved.json','w'))

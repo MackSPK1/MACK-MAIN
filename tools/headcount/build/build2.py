@@ -91,6 +91,8 @@ def commonbox(c,title,lines):
         c.drawString(x0+10,y0-48-i*22,s); c.setFillColor(BLUE)
 def overlay(fn):
     b=io.BytesIO(); c=canvas.Canvas(b,pagesize=(W,H)); fn(c); c.save(); b.seek(0); return PdfReader(b).pages[0]
+from need import need
+if __name__=='__main__': need([SRC+d['sheet']+'.pdf' for d in U.values()]+[SRC+'A-601.pdf',SRC+'A-603.pdf'],'markup build')
 def merged(srcfile, fn):
     pg=PdfReader(SRC+srcfile+'.pdf').pages[0]
     ov=overlay(fn); pg.merge_transformed_page(ov, Transformation().translate(-1296,-864)); return pg

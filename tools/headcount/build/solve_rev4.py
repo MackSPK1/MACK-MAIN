@@ -11,13 +11,16 @@ from heads import U
 from sep3 import pairs, doorway
 cr=json.load(open(C4+'crops.json')); R3=json.load(open(C4+'fx/solved.json'))
 only=sys.argv[1:]
+from need import need
+bad=[u for u in only if u not in U]
+if bad: sys.exit(f'STOP: unknown unit(s) {bad}. Known: {list(U)}')
+need([C4+p for u,d in U.items() if not only or u in only for p in ('src/'+d['sheet']+'.pdf','png/U_'+d['sheet']+'-1.png')],'Rev 4 solve')
 HALF=float(os.environ.get('HALF','8'))  # what-if: listed coverage half-spacing in ft (8 = 16x16)
 OUT=os.environ.get('OUT','fx/solved_rev4.json')
 out=json.load(open(os.path.join(C4,OUT))) if os.path.exists(os.path.join(C4,OUT)) else {}
 for u,d in U.items():
     if only and u not in only: continue
     src=C4+'src/'+d['sheet']+'.pdf'
-    if not os.path.exists(src): print(u,'no src - skipped'); continue
     box=cr[u]; cl=classify(src,C4+'png/U_'+d['sheet']+'-1.png',box)
     strips=[f for f in fixtures(src,box) if f[0]=='S']
     fx=rule_fx(cl,strips,diffusers(src,box))
