@@ -8,6 +8,8 @@ D=C4+''
 cr=json.load(open(D+'crops.json'))
 res={}
 only=sys.argv[1:] 
+from need import need
+need([D+p for u,d in U.items() if not only or u in only for p in ('src/'+d['sheet']+'.pdf','png/U_'+d['sheet']+'-1.png')],'Rev 3 solve')
 for u,d in U.items():
     if only and u not in only: continue
     box=cr[u]; src=D+'src/'+d['sheet']+'.pdf'

@@ -66,7 +66,9 @@ from pypdf import PdfReader
 RS=ARGV[ARGV.index('--restamp')+1] if '--restamp' in ARGV else None
 _old=iter(PdfReader(RS).pages) if RS else None
 def page(sheet,fn):
-    if not RS: return ns['merged'](sheet,fn)
+    if not RS:
+        from need import need; need([C4+'src/'+sheet+'.pdf'],'coverage build (or use --restamp OLD.pdf)')
+        return ns['merged'](sheet,fn)
     from pypdf.generic import ContentStream
     from reportlab.pdfgen import canvas as _cv
     pg=next(_old); data=pg.get_contents().get_data()
@@ -93,7 +95,8 @@ def clear_zones(c,fx):
         c.roundRect(X-w/2,Y-h/2,w,h,f[5]/2,stroke=1,fill=0)
     c.restoreState()
 w=PdfWriter(); report=[]
-for u in [x for x in ['1A','2D','3A'] if x in ns['SOLV']]:
+UNITS=os.environ.get('COV_UNITS','1A,2D,3A').split(',') if os.environ.get('COV_UNITS')!='all' else list(ns['U'])
+for u in [x for x in UNITS if x in ns['SOLV']]:
     pts=[tuple(p) for p in ns['SOLV'][u]['pts']]
     def f(c,u=u,pts=pts):
         ns['stamp'](c,'UNIT '+u+' - COVERAGE TEST')
@@ -101,7 +104,7 @@ for u in [x for x in ['1A','2D','3A'] if x in ns['SOLV']]:
         if REV: clear_zones(c,[f for f in ns['SOLV'][u]['fx'] if any(r[0]-60<f[1]<r[2]+60 and r[1]-60<f[2]<r[3]+60 for rr in full(u).values() for r in rr)])
         for x,y,t,_ in pts: ns['head'](c,x,y,t)
         report.append((u,g,cg))
-        note(c,f'UNIT {u} - COVERAGE TEST (16 x 16 listed per head)',['Green square = each head\'s listed coverage, 16 x 16 (8 ft each way), clipped to the room.','  Darker green = overlap. RED = floor outside every square (gap).']+(['Dashed green circle = 11.3 ft corner reach of the 16 x 16. Visual only, NOT credited.'] if CIRC else [])+['Dashed blue = room as Claude traced it.',f'Gaps (listed square): {"NONE" if g==0 else g}.','Balcony dry sidewalls (maybes) not shaded.']+(['Dashed orange = fixture keep-out (Dec 7 rule: 4 x widest, 36 in. max, to the edge).','Orange F = head added to clear a fixture.'] if REV else [])+[f'!! {n}' for n in ns['SOLV'][u].get('notes',[]) if 'Rod call' in n])
+        note(c,f'UNIT {u} - COVERAGE TEST (16 x 16 listed per head)',['Green square = each head\'s listed coverage, 16 x 16 (8 ft each way), clipped to the room.','  Darker green = overlap. RED = floor outside every square (gap).']+(['Dashed green circle = 11.3 ft corner reach of the 16 x 16. Visual only, NOT credited.'] if CIRC else [])+['Dashed blue = room as Claude traced it.',f'Gaps (listed square): {"NONE" if g==0 else g}.','Balcony dry sidewalls (maybes) not shaded.']+(['Dashed orange = fixture keep-out (Dec 7 rule: 4 x widest, 36 in. max, to the edge).','Orange F = head added to clear a fixture.'] if REV else [])+[f'!! {n}' for n in ns['SOLV'][u].get('notes',[]) if 'Rod call' in n]+[n for n in ns['SOLV'][u].get('notes',[]) if 'closet rule' in n])
     w.add_page(page(ns['U'][u]['sheet'],f))
 for sheet,rooms in (('A-601',R1),('A-603',RT)):
     pts=[tuple(p) for p in ns['COM'][sheet]['pts']]
