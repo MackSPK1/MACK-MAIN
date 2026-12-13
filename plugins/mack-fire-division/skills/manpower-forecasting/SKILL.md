@@ -1,6 +1,6 @@
 ---
 name: "manpower-forecasting"
-description: "Forecast Mack's field manpower months out by loading every job's GC schedule against the fire crew's capacity, and answer \"can we man it\" for bid decisions. Use whenever Rod uploads a GC schedule (PDF/Excel/Procore export), asks about capacity, backlog fit, \"can we take this job,\" months-ahead planning, or updating the manpower forecast."
+description: "Forecast Mack's field manpower months out by loading every job's GC schedule against the fire crew's capacity, and answer \"can we man it\" for bid decisions. Use whenever Rod asks about capacity, backlog fit, \"can we take this job,\" months-ahead planning or updating the manpower forecast, and after pm-schedule-tracking has checked a new GC schedule (PDF/Excel/Procore export). Not for one job's status, slippage or delay notices (pm-schedule-tracking)."
 ---
 
 # Manpower Forecasting (months out)
@@ -11,10 +11,12 @@ The working tool is `manpower-forecast-planner.xlsx` (in the Fire Division Libra
 
 ## Feeding the forecast — when a GC schedule is uploaded
 
+The revision diff (what changed, change-order routing, delay notices) lives in `pm-schedule-tracking`. Run that first; this skill loads the dates it hands over.
+
 0. **Date rule (Rod, 11/23/26).** Rough and finish dates come from the most recent GC schedule; the contract schedule counts only if it is still the latest. If the GC has not given a date, leave the cell OPEN (blank, orange) for Rod to confirm — never estimate or derive one. Those hours show in Inputs col Q until confirmed; list every open cell on the Changes tab. When a crew is already on site per the Management Schedule, that start date beats paper.
 1. **Extract Mack's dates, not the whole schedule.** From the uploaded schedule find: sprinkler rough-in start/end per area, trim start/end, test/inspection dates, and any milestones Mack depends on (deck pours, ceiling close-ins). Ignore the rest.
 2. **Convert to TWO windows, not one** (sprinkler loading is a camel curve): the ROUGH window (with the other trades) and the TRIM window (end of job, chained to the GC's CO date). The planner spreads ~65% of hours over rough, ~25% over trim, and ~10% pit stops across the gap [splits VERIFY WITH GREG; override per job]. One row per job on the Inputs sheet.
-3. **Diff against the previous revision** if one exists: compressed durations, resequenced floors, slid milestones. Compression that raises Mack's cost routes to `change-order-management`; either way the forecast dates get updated same session.
+3. **Revision changes come from `pm-schedule-tracking`.** Don't re-diff the schedule here. Take the updated rough and trim dates it hands over and reload the job's row the same session.
 4. **Sanity-check the implied crew**: remaining hours ÷ window weeks ÷ 40 = average men required. If that number exceeds what the GC's schedule realistically allows on site (or what the job can absorb), the schedule and the estimate disagree — flag it now, not in month three.
 
 ## Reading the forecast
@@ -33,7 +35,7 @@ When a bid opportunity has a construction timeframe:
 
 ## Discipline
 
-- Hours-worked-to-date: use Rod's BusyBusy weekly hours report when he uploads one (that is the real number). Until then, and to fill gaps, count the daily Management Schedule emails at 10 hrs per man per day (latest email per day; Greg's count, Adam's and Steve's don't; HOME and Service tracked as their own lines). Scheduled is not worked, so flag it as a running estimate that runs high. Map schedule job names to planner rows with the job-name crosswalk Rod approved; never guess a match. If hours stall, the forecast is fiction — say so rather than pretending precision.
+- Hours-worked-to-date: follow the worked-hours source line in `Ground Truth.md` (BusyBusy first, then the Management Schedule count and its rules). Don't keep a copy of the rule here. If hours stall, the forecast is fiction — say so rather than pretending precision.
 - Before each refresh, compare the Management Schedule's manned jobs with the curve: manned jobs with no hours on the curve, and loaded jobs nobody is on, both get flagged.
 - Every schedule revision received = forecast updated in the same session. Stale forecasts are worse than none; they create false confidence.
 - Monthly: reconcile forecast vs. what actually happened last month; if jobs chronically run longer/heavier than spread, adjust how windows are loaded (front-loaded rough-in hump is common — hand-load those weeks).

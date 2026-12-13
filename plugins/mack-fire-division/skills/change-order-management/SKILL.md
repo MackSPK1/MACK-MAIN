@@ -19,7 +19,7 @@ Bid-day margin is theoretical; closeout margin is real. The gap between them is 
 - Drawing/spec revisions after bid (diff every revision against the bid set — never trust the cloud marks alone)
 - Field conflicts with other trades forcing reroutes
 - Added or relocated heads for ceiling/lighting changes
-- Schedule acceleration, compression, or trade stacking
+- Schedule acceleration, compression, or trade stacking (evidence comes from the GC schedule revision diff in `pm-schedule-tracking`)
 - Differing site conditions vs. bid documents
 - AHJ/inspector requirements beyond the approved design
 - GC-caused delays with crews mobilized

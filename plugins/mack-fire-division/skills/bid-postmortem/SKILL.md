@@ -19,7 +19,7 @@ Greg's instincts are 30 years of postmortems he never wrote down. Rod doesn't ha
 
 ## Weekly hours loop (accounting runs about 3 months stale)
 
-Don't wait for accounting. **Worked hours per job are entered weekly in `manpower-forecast-planner.xlsx`** by the PMs and foremen. Compare hours to date against estimate to date on every active job. Labor is the volatile cost, so this gives most of the calibration signal in real time. When accounting's stale reports land, use them only to true up material and subs.
+Don't wait for accounting. **Worked hours come from the worked-hours source line in `Ground Truth.md`; don't name a source here.** BusyBusy hours are the true hours; hours logged from the Management Schedule are a running estimate that runs high, so mark any variance built on them as provisional and don't move pricing on them alone. Compare hours to date against estimate to date on every active job. Labor is the volatile cost, so this gives most of the calibration signal in real time. When accounting's stale reports land, use them only to true up material and subs.
 
 The planner is Excel: read it anytime. Only edit it when Rod's laptop is connected; otherwise give Rod a finished file or the numbers to enter. Never rebuild it blind through the connector.
 
