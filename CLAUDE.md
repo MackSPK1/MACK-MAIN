@@ -1,6 +1,6 @@
 # MACK-MAIN
 
-Mack Fire Division code. Read this first; details are in `tools/headcount/README.md`.
+Mack Fire Division code. Read this first; details are in `tools/headcount/README.md` and `tools/sheetscan/README.md`.
 
 ## What's here
 
@@ -8,6 +8,7 @@ Mack Fire Division code. Read this first; details are in `tools/headcount/README
 - `fx/solved.json` = **Rev 3, the bid record** (Commerce IV bid Dec 7, 2026). Don't overwrite it.
 - `fx/solved_rev4.json` = Rev 4 DRAFT, Dec 7 fixture rule, sample units 1A / 2D / 3A only.
 - `fx/commons_solved.json` = commons (A-601 / A-603), S canopy fixed Dec 8.
+- `tools/sheetscan/` - general takeoff extractor for any drawing PDF (Dec 13): text and tag locations, scale check per view, symbol counts, line feet, schedules and stated quantities, shop drawing pipe footage and fittings. Vector first; OCR and image tiles as backup. `python3 -I tools/sheetscan/scan.py SHEET.pdf`. Tests: `python3 -m pytest -q tools/sheetscan/tests`.
 
 ## Plan sheets are not in git
 
@@ -16,6 +17,11 @@ Mack Fire Division code. Read this first; details are in `tools/headcount/README
 - skips or fails: `build/solve_rev4.py`, `build/solve_units.py`, `build/build2.py`, `build/commons2.py`
 
 To get them: pull the GMP sheets from the bid folder (OneDrive: Estimating > SPK Bids > Commerce IV - Beachwood > 12-4-26 Commerce IV Geis > Bid Plans), or rebuild from a Rev 3 coverage/markup PDF by stripping the overlay (last `q 1 0 0 1 -1296 -864 cm` block of the page content), then render at 144 dpi. Names: `src/A-110_1A.pdf`, `png/U_A-110_1A-1.png`, `src/A-601.pdf`.
+
+## Scale check: both phases
+
+- **Bid (head count markup):** run `tools/sheetscan` on every sheet before solving. Its `px_per_ft_144dpi` must match the scale the headcount tools use (36 at 1/4", 18 at 1/8"). A wrong scale moves every head.
+- **After award (material takeoff):** no footage off a view unless its scale check is CONFIRMED. MISMATCH / INCONCLUSIVE / NO_SCALE = stop and look.
 
 ## House rules baked into the tools
 

@@ -25,6 +25,7 @@ The working folder needs:
 - pdfplumber to pixels: `px=(x0+1296)*2`, `py=(top-864)*2`
 - Overlay: reportlab canvas 2592 x 1728. `P(x,y)=(px/2, 1728-py/2)`, merged with `merge_transformed_page(ov, Transformation().translate(-1296,-864))`.
 - Scales: unit sheets at 1/4" are 36 px/ft. Overall RCPs at 1/8" are 18 px/ft.
+- **Scale check first (bid):** run `python3 -I tools/sheetscan/scan.py SHEET.pdf` on each sheet; every view used must come back CONFIRMED with `px_per_ft_144dpi` matching the number above. A half-size PDF or wrong note shows as MISMATCH and throws off every head.
 
 ## Scripts (run in this order)
 
