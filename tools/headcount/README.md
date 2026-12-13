@@ -85,6 +85,8 @@ Units Rev 3 -> Rev 4 (heads per unit): 1A 7->8, 1B 8->11, 1C 9->11, 1D 11->13, 1
 Units total 1,246 -> 1,498 (+252, +20%), 266 F heads. Base 1,497 -> 1,749 (1,767 with Rod's 18 stair heads); Bid Checker Draft 4 carried 1,753. 0 gaps, 0 open 6 ft pairs on all 13.
 Rod calls: closets with no spot clear of their light (1C Coat, 2A WIC 12, 2B WIC 07, 3A Vest/closet) carry 1 head each; pendant size assumed at the 36 in. max.
 
-### Small closet rule (Rod, Dec 13, 2026)
+### Closet rule (Rod, Dec 13, 2026)
 
-A closet of **12 sq ft or less** with no spot clear of its light still gets 1 head and no F head: everything in a space that small gets wet. `solve_rev4.py` applies it and notes "small closet rule" instead of "Rod call"; coverage pages print the note. This is a house rule; its code basis isn't checked yet (queued as a LiNK question in Code Calls). No count changed: the four flagged closets are all over 12 sf (1C Coat 20.8, 3A Vest/closet 27.1, 2B WIC 07 34.2, 2A WIC 12 70 sf), so they stay Rod calls. Every closet of 12 sf or less already had a clear spot.
+A closet of **400 cu ft or less** gets **one head at the highest ceiling level, without regard to obstructions** (Rod: NFPA language; section not yet confirmed in LiNK, Code Calls CC-0026 / L12). Volume = traced floor area x `CEIL_FT` (default 9, the GYP-1 9'-0" ceiling per RFI 19), so about 44 sq ft. `solve_rev4.py` still puts the head clear of the light when one head can be; only where it can't does it ignore the light and note "closet rule" (coverage pages print the note). Bigger closets follow the fixture rule; one with no clear spot is a Rod call. An earlier 12 sq ft version of the rule (same day) is replaced.
+
+Result: no count change (units 1,498, base 1,749); no closet was carrying an F head. It clears three of the four Rod-call closets (1C Coat 188, 3A Vest/closet 244, 2B WIC 07 307 cu ft). 2A WIC 12 (630 cu ft) stays a Rod call with 1 head carried. Open: whether the closet provision covers residential heads.
