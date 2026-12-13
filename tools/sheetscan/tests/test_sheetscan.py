@@ -180,3 +180,20 @@ def test_tiles_tier_without_tesseract(fx, monkeypatch):
     assert any("Tesseract is not installed" in f for f in r["flags"])
     idx = json.load(open(fx / "out" / "sheet_scan_p1_tiles.json"))
     assert len(idx["tiles"]) == 6
+
+
+# ------------------------------------------------------------------ bundled copy in the skill
+
+def test_skill_bundle_matches_source():
+    """The copy inside the mack-two-phase-plan-review skill must match tools/sheetscan. Fix: run bundle.sh."""
+    import filecmp
+    root = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+    src = os.path.join(root, "tools", "sheetscan")
+    dst = os.path.join(root, "plugins", "mack-fire-division", "skills", "mack-two-phase-plan-review", "scripts",
+                       "sheetscan")
+    if not os.path.isdir(dst):
+        pytest.skip("plugin not in this checkout")
+    pairs = [("scan.py", "scan.py"), ("README.md", "README.md")]
+    pairs += [(f"sheetscan/{f}", f"sheetscan/{f}") for f in os.listdir(os.path.join(src, "sheetscan")) if f.endswith(".py")]
+    stale = [a for a, b in pairs if not filecmp.cmp(os.path.join(src, a), os.path.join(dst, b), shallow=False)]
+    assert not stale, f"skill copy is stale: {stale}. Run tools/sheetscan/bundle.sh"

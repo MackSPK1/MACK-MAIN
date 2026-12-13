@@ -13,7 +13,7 @@ Every view on every sheet gets checked. The tool measures each dimension line on
 | Phase | What a wrong scale breaks |
 |---|---|
 | **Bid: head count markup** | Head spacing and the coverage squares (16 x 16, 14 x 14 ...) are converted from feet to sheet units with the scale. A wrong scale moves every head and changes the count. Check before running `tools/headcount`: its `px_per_ft` (36 at 1/4", 18 at 1/8") must match the `px_per_ft_144dpi` this tool reports. |
-| **After award: material takeoff** | Pipe footage, hanger counts and anything measured off the sheet is multiplied by the scale. |
+| **Phase B (after award): shop drawing check** | Pipe footage and anything else measured off the designer's sheets is multiplied by the scale. |
 
 Status per view:
 
@@ -64,9 +64,9 @@ Output per page: `<file>_p<N>.json` (everything) and `<file>_p<N>.md` (summary t
 
 Coordinates are PDF points (1/72 in.) from the top-left of the page in its stored layout (`sheet.rotation` says how the PDF shows it). Pixels at 144 dpi = points x 2.
 
-## Pipe and fitting takeoff (shop drawings, after award)
+## Pipe and fitting scan (Phase B: shop drawings, after award)
 
-Bid sets don't show our pipe (design is a deferred submittal). At bid, fittings come from the head count and ratios, not from this.
+Phase B only. Bid sets don't show our pipe (design is a deferred submittal), so this isn't used at bid. It checks the designer's sheets against the designer's fitting list and the bid basis.
 
 From plan-view lines it finds: 90 and 45 elbows (and odd angles, flagged), tees and reducing tees (a line ending on another), crosses, reducers (size label changes along a run), head outlets (on the line or at the end), open ends (cap, riser or drop: check). Size labels like `1-1/4"` or `1" 10'-6"` are read and carried along each run (straight through tees, never into the branch).
 

@@ -1,6 +1,6 @@
-"""Pipe network takeoff from plan-view linework: footage by size and fittings from bends and joints.
+"""Pipe network scan from plan-view linework: footage by size and fittings from bends and joints.
 
-For shop drawings (after award). Bid sets don't show our pipe: at bid, fittings come from the head count.
+Phase B only (shop drawings, after award), checked against the designer's fitting list. Bid sets don't show our pipe.
 
 What plan view can show: elbows (direction changes), tees (a line ending on another line), crosses,
 reducers (size label changes along a run), head outlets.

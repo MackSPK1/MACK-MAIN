@@ -1,0 +1,99 @@
+# Mack Tools: Sheet Scan - Takeoff Extractor
+
+Pulls takeoff data out of construction drawing PDFs: text and tag locations, the scale of every view (checked against the sheet's own dimensions), repeated symbols with counts, line lengths in feet, quantities the drawing already states (schedules, notes), and, on shop drawings, pipe footage by size and fittings from bends and joints.
+
+Vector first. If the sheet is a scan or the text was exported as linework, it falls back to OCR, then to image tiles for reading by eye. Every number says which method it came from and how far to trust it.
+
+**This is a counting aid, not the count of record.** Drawing quantities (schedules, notes, designer fitting lists) are reported next to our count, never in place of it.
+
+## The scale check: both phases
+
+Every view on every sheet gets checked. The tool measures each dimension line on the sheet, divides the written dimension by it, and compares the result to the view's scale note.
+
+| Phase | What a wrong scale breaks |
+|---|---|
+| **Bid: head count markup** | Head spacing and the coverage squares (16 x 16, 14 x 14 ...) are converted from feet to sheet units with the scale. A wrong scale moves every head and changes the count. Check before running `tools/headcount`: its `px_per_ft` (36 at 1/4", 18 at 1/8") must match the `px_per_ft_144dpi` this tool reports. |
+| **Phase B (after award): shop drawing check** | Pipe footage and anything else measured off the designer's sheets is multiplied by the scale. |
+
+Status per view:
+
+| Status | Meaning | Trust |
+|---|---|---|
+| CONFIRMED | 3+ dimensions agree with the note within 2% | ok |
+| CONFIRMED_WEAK | only 1-2 dimensions to check | check |
+| UNCONFIRMED | scale note, but no dimensions found | check: measure one known dimension by hand |
+| DETECTED_FROM_DIMS | no note; 3+ dimensions agree on a standard scale | check |
+| MISMATCH | dimensions agree with each other but not with the note (half-size print, wrong note) | **stop** |
+| INCONCLUSIVE | dimensions disagree with each other | **stop** |
+| NO_SCALE | no note, not enough dimensions | **stop** |
+| NTS | not to scale | no measuring off this view |
+
+A MISMATCH reports the scale the dimensions say (`use_factor`), but don't use any number off that view until someone has looked at it. OCR sheets never rate above "check".
+
+## Methods (tiers)
+
+1. **Vector** (default): text, lines, shapes and layers straight from the PDF.
+2. **OCR**: used when the page is mostly an image, text was exported as linework, or the fonts can't be read. The page is rendered, Tesseract reads the text (twice, the second pass turned 90 degrees for vertical dimensions), and straight lines are pulled from the image so the scale check still runs. No symbol counts on this tier.
+3. **Tiles**: overlapping PNGs plus a `_tiles.json` map back to sheet points, for reading by eye. Written whenever tier 1 isn't used, or with `--tiles`.
+
+Without Tesseract installed, tier 2 is skipped and the sheet goes straight to tiles.
+
+## Use
+
+```
+pip install pymupdf numpy pillow          # Tesseract optional: apt-get install tesseract-ocr
+python3 -I tools/sheetscan/scan.py SHEETS.pdf --out OUT_FOLDER
+python3 -I tools/sheetscan/scan.py SHOP.pdf --pipes                     # pipe layer guessed from FP/SPRK/PIPE names
+python3 -I tools/sheetscan/scan.py SHOP.pdf --pipes --pipe-layer "FP-BRANCH|FP-MAIN" --head-family S2
+```
+
+Options: `--pages 1,3-5`, `--pipe-color "#ff0000"`, `--pipe-width 0.5-1.2`, `--force-ocr`, `--tiles`, `--no-tables`.
+
+Output per page: `<file>_p<N>.json` (everything) and `<file>_p<N>.md` (summary to read), plus `<file>_summary.md`. Keep output out of the repo (`sheetscan_out/` is gitignored); it belongs in the job's bid folder.
+
+## What's in the JSON
+
+- `method`: tier used and why.
+- `flags`: SCALE STOP / SCALE CHECK lines and fallback warnings. Read these first.
+- `scale.views[]`: title, area on the sheet, declared scale and where it came from (view note or title block), `check` (status, dimensions found and agreeing, what the dimensions say), `pts_per_ft`, `px_per_ft_144dpi`, and every dimension measured.
+- `symbols[]`: repeated shapes with count, count by view, size on the sheet and real size at the view's scale, layer, every location. Samples inside a LEGEND or SCHEDULE area are set aside and counted separately.
+- `tags[]`: short text (room numbers, head-type tags, keynotes) with counts and locations. `texts[]` has every text line.
+- `stated_quantities[]` and `tables[]`: what the drawing itself says ("(24) PENDENT HEADS", head schedules, fitting lists). Theirs, not ours.
+- `lines[]`: linework grouped by layer, weight and color, in feet per view. Use it to find which group is pipe.
+- `pipes`: with `--pipes`. Footage by size (measured, plus any cut lengths read from the labels), fittings by type and size with locations, head outlets, crossings.
+
+Coordinates are PDF points (1/72 in.) from the top-left of the page in its stored layout (`sheet.rotation` says how the PDF shows it). Pixels at 144 dpi = points x 2.
+
+## Pipe and fitting scan (Phase B: shop drawings, after award)
+
+Phase B only. Bid sets don't show our pipe (design is a deferred submittal), so this isn't used at bid. It checks the designer's sheets against the designer's fitting list and the bid basis.
+
+From plan-view lines it finds: 90 and 45 elbows (and odd angles, flagged), tees and reducing tees (a line ending on another), crosses, reducers (size label changes along a run), head outlets (on the line or at the end), open ends (cap, riser or drop: check). Size labels like `1-1/4"` or `1" 10'-6"` are read and carried along each run (straight through tees, never into the branch).
+
+What it can't see:
+- **Vertical fittings**: drops, rises, arm-overs, offsets around beams and duct. Expect the real count 20-30% higher. The designer's fitting list is the check.
+- **Crossings**: two pipe lines crossing with no joint are listed as "check", not counted. Usually one pipe passing over another, sometimes a cross drawn lazily.
+- **Fitting type** (grooved, threaded, welded outlet) follows size and house rules, not the drawing.
+- **Double-line pipe** (mains drawn as two lines) isn't handled yet.
+
+## Tests
+
+```
+python3 -m pytest -q tools/sheetscan/tests
+```
+
+`tests/make_fixtures.py` builds synthetic sheets with known answers: a clean 1/4" + 1/8" + NTS sheet, a half-size print, a wrong scale note, a scanned copy, a shop drawing with a known pipe network, and the same rotated 90 degrees. All pass (Dec 13, 2026). A 60,000-path sheet scans in about 3 seconds.
+
+**Not yet tested on real plans.** First real runs: Commerce IV GMP sheets (head counts already hand-checked) and one finished shop drawing set with the designer's fitting list.
+
+## Accuracy log
+
+Gut odds before real testing (Dec 13, 2026), not measured: text and tags ~98%; scale confirmed on 90-95% of views, silently wrong under ~3%; symbol counts 90-97%; shop drawing footage within ~5% when pipe is on its own layer; plan-view fittings 85-90%, total vs fab list 75-85%; scans 75-90%. Replace these with measured numbers as jobs come through:
+
+| Date | Job | Sheet | Item | Sheet Scan | Check source | Check value | Diff | Notes |
+|---|---|---|---|---|---|---|---|---|
+
+## Notes
+
+- PyMuPDF is AGPL-licensed. Fine for internal use; don't hand this tool to anyone outside Mack without checking the license.
+- The Fire Division Library is the master for takeoff rules. If this README and the Library disagree, the Library wins.
