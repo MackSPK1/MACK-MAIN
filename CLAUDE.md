@@ -33,7 +33,7 @@ To get them: `python3 build/extract_src.py <Rev 3 markup PDFs>` (markup Parts 2-
 
 ## Plugin source
 
-`plugins/mack-fire-division/` is the source of the org plugin (v1.0.5 copied as published Dec 12; changes from v1.0.6 on). The `mack-two-phase-plan-review` skill carries a copy of Sheet Scan in `scripts/sheetscan/`: after any change to `tools/sheetscan`, run `tools/sheetscan/bundle.sh` (a test fails if the copy is stale), bump the version in `.claude-plugin/plugin.json`, and publish. Skill text points to the Library; the working rules stay there.
+`plugins/mack-fire-division/` is the source of the org plugin (v1.0.5 and v1.0.6 committed as received; v1.0.7 Dec 13 built here). The `mack-two-phase-plan-review` skill carries a copy of Sheet Scan in `scripts/sheetscan/`: after any change to `tools/sheetscan`, run `tools/sheetscan/bundle.sh` (a test fails if the copy is stale), bump the version in `.claude-plugin/plugin.json`, and publish. Skill text points to the Library; the working rules stay there.
 
 ## Where the rest lives
 

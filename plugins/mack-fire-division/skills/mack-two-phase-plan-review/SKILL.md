@@ -1,6 +1,6 @@
 ---
 name: "mack-two-phase-plan-review"
-description: "Runs Mack's sprinkler estimate takeoff and two-phase plan review. At bid: the takeoff and material takeoff (heads by type, pipe footage by size and material, fittings, hangers, valves, specialties) so Rod sees what drives cost, code questions run through the Code Calls library into RFIs or assumptions, and the numbered register. Also runs the bid scan and addendum, portal and RFI-answer checks. After award: Phase B checks the design against the bid. Use for run the bid scan, a plan set to take off or check, heads, footage or code on a bid, or an addendum. Not for live-job design flaws (pm-design-review) or ordering material (pm-material-logistics). Bid scan is step 0 (feeds bid-go-no-go); takeoff and Phase A are step 2 of 5, after bid-go-no-go and before bid-pricing-margin."
+description: "Runs Mack's sprinkler estimate takeoff and two-phase plan review. At bid: a plan scan of the whole set first (scale check on every view, sheet list, room tags, fixture counts, the drawing's own schedules), then the head count markup with a narrative cover, the takeoff and material takeoff (heads by type, pipe footage by size and material, fittings, hangers, valves, specialties), code questions through the Code Calls library into RFIs or assumptions, and the numbered register. Also runs the bid scan and addendum, portal and RFI-answer checks. After award: Phase B checks the design and shop drawings against the bid. Use for run the bid scan, a plan set to take off or check, head count or markup, heads, footage, scale or code on a bid, or an addendum. Not for live-job design flaws (pm-design-review) or ordering material (pm-material-logistics). Bid scan is step 0; takeoff and Phase A are step 2 of 5, after bid-go-no-go and before bid-pricing-margin."
 ---
 
 # Takeoff and Two-Phase Plan Review
@@ -41,10 +41,28 @@ Read these fresh every time from the Fire Division Library (Rod's Mack OneDrive,
 8. **Phase B ends** with every difference bucketed, then the full `pm-design-review`. Differences route to `change-order-management` (owner/AHJ changes), a diplomatic designer question, or `bid-postmortem` (our miss).
 9. **Feed it back.** Show Rod any new `Lessons Learned/` entry (lesson file plus its `_Index.md` line) before saving it; never put a designer's name in it. If a takeoff or Phase B turns up something the checklist should catch next time, propose the new line for `Plan Review and Takeoff Checklist.md`.
 
+## Plan scan: first thing in every Phase A (Rod, Dec 13, 2026)
+
+Runs on its own whenever Phase A runs, the weekday intake included. Nobody asks for it. Code is bundled with this skill in `scripts/sheetscan/` (source and tests: GitHub `MackSPK1/MACK-MAIN`, `tools/sheetscan`; rules in `Two-Phase Plan Review.md` section 2).
+
+```
+pip install -q pymupdf numpy pillow     # if missing
+python3 -I <this skill>/scripts/sheetscan/scan.py "<plan set>.pdf" --out <workspace>/sheetscan
+```
+
+- Read `<file>_summary.md`, then each page's `.md`. Flags first.
+- **Scale check gates the head count markup.** CONFIRMED: go. CHECK: go, plus a VERIFY ON PLANS line. STOP (MISMATCH, e.g. a half-size print; INCONCLUSIVE; NO_SCALE): no heads on that view until it's settled; it goes first in the cover's Rod review table. Coverage squares and the 6 ft rule are laid out in feet, so a wrong scale moves every head.
+- Use it for the sheet list (register line 1), which sheets are RCPs, room tags and where they sit, light/diffuser/fan symbols by view (legend samples set aside; check against the RCP legend and E-sheet schedule), the drawing's own schedules and quantity notes (beside our count, never in place of it), and the plan-quality warning (sheets that fell back to OCR or tiles).
+- **It's a reading aid, not the count.** Accuracy matters: check what it says against the sheet before it goes on the markup. If it can't run, say so on the cover and in the register and work the sheets by eye.
+- The markup cover opens with a **narrative**: 5-8 plain sentences on what the set is, how it was counted (blind or a check), the scale result, totals by head type against the drawing's own numbers, how sure Claude is and why, and the top 3 things to look at.
+- **Phase B only:** `--pipes` on the designer's shop drawings gives pipe footage by size and fittings by type and size, checked against the designer's fitting list (plan view misses drops, rises and arm-overs). Not at bid: bid sets don't show our pipe.
+- Plan sheets and scan output stay with the job's bid folder, never in git or the Library.
+
 ## If the Library can't be reached
 
-Say so, flag that the full files still have to be run, and mark this list as possibly out of date (last synced Dec 12, 2026, evening). Leave every dollar amount blank and mark it open.
+Say so, flag that the full files still have to be run, and mark this list as possibly out of date (last synced Dec 13, 2026). Leave every dollar amount blank and mark it open.
 
+- **Plan scan and scale check first** (section above): no heads on a view whose scale check says STOP.
 - **Code page:** occupancy group and Condition, construction type, height, stories (check against the building section), 13 vs 13R, and the OBC year and NFPA 13 edition the AHJ enforces (bid basis).
 - **Square feet** NEW / EXISTING / ATTIC / INTERSTITIAL, per floor.
 - **Freeze-exposed areas** → dry; balconies over 15 ft wide = two dry sidewalls.
@@ -93,7 +111,8 @@ REGISTER (bid qualifications; Phase B marks each HELD / CHANGED):
 MATERIAL TAKEOFF: [per building: heads by type/temp | pipe LF by size and material | fittings | hangers | valves | specialties]
 CODE CALLS: [CC/AHJ # cited | new Drafts logged, each with its register line]
 LESSONS APPLIED: [entry → where it shows up]
-HEAD COUNT MARKUP: [file name, beside the register | count by type matches the legend Y/N]
+PLAN SCAN: [sheets scanned | method (vector/OCR/tiles) | scale per view: CONFIRMED / CHECK / STOP | drawing's own counts]
+HEAD COUNT MARKUP: [file name, beside the register | narrative on cover | count by type matches the legend Y/N]
 OPEN RFIs: [numbered: sheet | question | $ or scope at stake | register line that carries it]
 VERIFY ON PLANS: [numbered: sheet | look at | what Claude read | what changes if wrong; misreads marked "corrected"]
 RED FLAGS: [anything triggering risk pricing]
@@ -108,6 +127,7 @@ REGISTER: [each Phase A line marked HELD / CHANGED]
 DIFFERENCES: [line # | bid basis | design | % | bucket | next step]
 TRUSS / ARMOVERS: [truss profile in CAD received, areas over 4 in., fill or steel; armover count and areas]
 CLOSET TEMPS / PUMP ROOM BACKFLOW: [checks per Phase B steps 5-6]
+SHOP DRAWING SCAN: [scale check per view | pipe LF by size and fittings vs the designer's list]
 STOP-FAB ITEMS: [anything over 10% or open]
 LESSONS TO LOG: [drafts for Rod's OK]
 ```
