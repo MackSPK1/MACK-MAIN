@@ -17,6 +17,12 @@ if bad: sys.exit(f'STOP: unknown unit(s) {bad}. Known: {list(U)}')
 need([C4+p for u,d in U.items() if not only or u in only for p in ('src/'+d['sheet']+'.pdf','png/U_'+d['sheet']+'-1.png')],'Rev 4 solve')
 HALF=float(os.environ.get('HALF','8'))  # what-if: listed coverage half-spacing in ft (8 = 16x16)
 OUT=os.environ.get('OUT','fx/solved_rev4.json')
+# Small closet rule (Rod, Dec 13, 2026; house rule, code basis not checked): a closet of 12 sq ft or less
+# with no spot clear of its light still gets 1 head, no F head added. The assumption is everything in a space
+# that small gets wet. Anything bigger with no clear spot stays a Rod call.
+import re; from shapely.geometry import box as _box; from shapely.ops import unary_union
+SMALL=re.compile(r'clos|wic|coat|linen|vest',re.I); SMALL_SF=12
+def sqft(rects,ppf=36): return unary_union([_box(*q) for q in rects]).area/ppf/ppf
 out=json.load(open(os.path.join(C4,OUT))) if os.path.exists(os.path.join(C4,OUT)) else {}
 for u,d in U.items():
     if only and u not in only: continue
@@ -29,8 +35,11 @@ for u,d in U.items():
         a=solve(rects,fx,clear_ft=0,half_ft=HALF); b=solve(rects,[],half_ft=HALF)
         flags=[x for x in a if isinstance(x,str)]; a=[x for x in a if not isinstance(x,str)]
         nb=len([x for x in b if not isinstance(x,str)])
-        if flags:   # no clear spot at all: keep the plain layout, flag for Rod
-            a=[x for x in b if not isinstance(x,str)]; notes.append(f'{room}: no spot clears the fixtures - Rod call')
+        if flags:   # no clear spot at all: keep the plain layout
+            a=[x for x in b if not isinstance(x,str)]
+            if nb==1 and SMALL.search(room) and sqft(rects)<=SMALL_SF:   # small closet rule (Rod 12/13/26)
+                notes.append(f'{room}: small closet rule ({sqft(rects):.0f} sf) - 1 head, no spot clears the light (house rule 12/13/26)')
+            else: notes.append(f'{room}: no spot clears the fixtures - Rod call')
         t='I' if 'Laundry' in room else 'P'
         for i,(x,y) in enumerate(a): pts.append((int(x),int(y),'F' if i>=nb else t,room))
         r3=sum(1 for p in R3[u]['pts'] if p[3]==room and p[2] in 'PIF')

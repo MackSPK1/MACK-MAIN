@@ -23,6 +23,7 @@ To get them: `python3 build/extract_src.py <Rev 3 markup PDFs>` (markup Parts 2-
 - Fixture obstructions (Dec 7): 4 x widest dimension, 36 in. max, to the nearest edge (`build/fxrule.py`).
 - Heads 6 ft apart unless a full-height wall separates them; doors count as walls.
 - Check every traced outline against the sheet before solving (Dec 8 lesson).
+- Small closet rule (Dec 13): a closet of 12 sq ft or less with no spot clear of its light gets 1 head, no F head. Bigger closets with no clear spot are a Rod call.
 
 ## Where the rest lives
 
