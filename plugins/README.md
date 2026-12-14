@@ -11,6 +11,7 @@
 - v1.0.10 (Dec 14): one release that carries both v1.0.8 lines and v1.0.9 (Rod used the number 9 for an upload from another chat, so this one is 10). Team zip built with `build_zips.sh`; the team gets the `- Team.zip`, never the full pack.
 
 - v1.0.11 (Dec 14): Phase A extras scanner (`phasea.py`) bundled in `mack-two-phase-plan-review` with one line in the skill telling it to run it; `bundle.sh` now copies the `phasea.py` entry too. Exterior soffit and canopy rule in it: covered only where they extend out more than 4 ft (Rod, Dec 14).
+- v1.0.12 (Dec 14): `pm-field-coordination` description cut from 660 to 595 characters, every trigger kept (Rod's list); the "what" sentence folded into the use-for list; adds lights, pre-walk, an inspector's call, and not-for pointers for pricing a reroute and job dates (`pm-schedule-tracking`). Body unchanged. Blind trigger test (11 requests, descriptions only): 10 right, 1 lean; was 7 right, 3 lean, 1 coin flip.
 
 ## Size check: run before every zip build
 
