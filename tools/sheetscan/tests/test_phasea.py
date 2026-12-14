@@ -220,7 +220,7 @@ def test_rigid_above_deck_wet(tmp_path):
     assert f["acoustic_batt_notes"]
     canopy = next(x for x in f["areas"] if x["area"].startswith("canopy"))
     assert canopy["confidence"] == "likely" and canopy["mentions"] == 1
-    assert "OVER 4 FT DEEP" in canopy["verdict"]  # house rule, Rod Dec 14: cover only soffits deeper than 4 ft
+    assert "EXTENDS OUT OVER 4 FT" in canopy["verdict"]  # house rule, Rod Dec 14: projection over 4 ft, not height
 
 
 def test_mixed_roofs(tmp_path):

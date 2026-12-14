@@ -32,7 +32,7 @@ Every view goes through the Sheet Scan scale check first. MISMATCH, INCONCLUSIVE
 
 ## Flags
 
-Ceiling not shown; more than one ceiling height (soffit, cloud or bulkhead: check sections); tag vs hatch conflict; open to structure; soffit type; untagged; cut at a neck; possible freeze area (by name: dry heads or other protection? check the envelope).
+Ceiling not shown; vestibule merged with another space (vestibules are normally behind a door: find it on the floor plan); den open to the next space (one space, head spacing governs); more than one ceiling height (soffit, cloud or bulkhead: check sections); tag vs hatch conflict; open to structure; soffit type; untagged; cut at a neck; possible freeze area (by name: dry heads or other protection? check the envelope).
 
 ## Validation: Commerce IV Rev 3 (bid Dec 7, 2026)
 

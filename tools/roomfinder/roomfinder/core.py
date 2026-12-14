@@ -474,6 +474,13 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
             flags.append(f"ran out of the view through an opening the wall pass missed; cut off at a "
                          f"{pinched[i]:g} ft neck: check this outline against the sheet")
         up = label.upper()
+        if len(names) > 1:
+            if any(re.search(r"\bVEST(IBULE)?\b|\bVEST\.", n.upper()) for n in names):
+                flags.append("vestibule merged with another space: vestibules are normally behind a door - find "
+                             "the door on the floor plan and split here if there is one (Rod, Dec 14)")
+            if any(re.search(r"\bDEN\b", n.upper()) for n in names):
+                flags.append("den open to the next space: one space, head spacing governs unless the floor plan "
+                             "shows a door (Rod, Dec 14)")
         if any(wd in up for wd in FREEZE_WORDS):
             flags.append("possible freeze area (name): dry heads or other protection? check envelope")
         rects = to_rects(m, ppf)

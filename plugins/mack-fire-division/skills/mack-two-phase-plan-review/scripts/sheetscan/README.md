@@ -100,6 +100,19 @@ What it can't see:
 - **Fitting type** (grooved, threaded, welded outlet) follows size and house rules, not the drawing.
 - **Double-line pipe** (mains drawn as two lines) isn't handled yet.
 
+## Phase A extras (bid)
+
+```
+python3 -I tools/sheetscan/phasea.py SHEETS_OR_FOLDERS... [--out DIR] [--ocr auto|all|none]
+```
+
+Reads the whole set for the five things the Bid Checker asks about and writes `phase_a_extras.json` and `phase_a_extras.md`: fire backflow (domestic backflow kept out), stairs and standpipes (building height from the code page), riser size, incoming main (civil sheets; OCR with `--ocr auto` when the text is drawn as lines and Tesseract is installed), and freeze / dry areas (roof insulation above or below the deck, canopies and exterior soffits, balconies, garages, vestibules). Every item quotes the sheet, the words and where they sit. It's a flag for the register, not a ruling.
+
+- Exterior soffits and canopies: covered only where they extend out more than 4 ft from the wall (projection, not height; Rod, Dec 14). The height matters for obstructions.
+- Sheets with no text layer and no Tesseract are listed as NOT FULLY READ: look at them by eye.
+
+Commerce IV first run (Dec 14): no fire backflow in the set; Stairs A and B run basement to roof, building 104 ft / 8 stories (Class I standpipes); no riser size stated; 8" fire service on C103 (existing); roof wet OK (polyiso above the deck), entry soffits dry if over 4 ft.
+
 ## Tests
 
 ```

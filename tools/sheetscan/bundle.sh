@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 DEST=plugins/mack-fire-division/skills/mack-two-phase-plan-review/scripts/sheetscan
 rm -rf "$DEST"
 mkdir -p "$DEST/sheetscan"
-cp tools/sheetscan/scan.py "$DEST/"
+cp tools/sheetscan/scan.py tools/sheetscan/phasea.py "$DEST/"
 cp tools/sheetscan/sheetscan/*.py "$DEST/sheetscan/"
 cp tools/sheetscan/README.md "$DEST/README.md"
 echo "Bundled from tools/sheetscan at $(git rev-parse --short HEAD) on $(date +%Y-%m-%d)." > "$DEST/BUNDLED_FROM.txt"

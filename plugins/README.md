@@ -10,6 +10,8 @@
 - v1.0.9 (Dec 14): `change-order-management` description gets a not-for line (comes last: Phase B checks a new design, `pm-field-coordination` does the field paperwork) and keeps inspector/AHJ demands beyond code or the approved design as COs (Rod). Blind trigger test: 12/12 routed as intended, 3 leans.
 - v1.0.10 (Dec 14): one release that carries both v1.0.8 lines and v1.0.9 (Rod used the number 9 for an upload from another chat, so this one is 10). Team zip built with `build_zips.sh`; the team gets the `- Team.zip`, never the full pack.
 
+- v1.0.11 (Dec 14): Phase A extras scanner (`phasea.py`) bundled in `mack-two-phase-plan-review` with one line in the skill telling it to run it; `bundle.sh` now copies the `phasea.py` entry too. Exterior soffit and canopy rule in it: covered only where they extend out more than 4 ft (Rod, Dec 14).
+
 ## Size check: run before every zip build
 
 `python3 -I plugins/check_skills.py` fails the build if any description is over 700 characters (house cap; Anthropic's hard cap is 1,024) or any SKILL.md body is over 500 lines. Descriptions are triggers only: what it does, when to use it, what it's not for. Rule: Division Hub, Maintenance (Rod, Dec 14, 2026).

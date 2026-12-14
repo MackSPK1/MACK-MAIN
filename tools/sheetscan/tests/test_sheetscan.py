@@ -193,7 +193,7 @@ def test_skill_bundle_matches_source():
                        "sheetscan")
     if not os.path.isdir(dst):
         pytest.skip("plugin not in this checkout")
-    pairs = [("scan.py", "scan.py"), ("README.md", "README.md")]
+    pairs = [("scan.py", "scan.py"), ("phasea.py", "phasea.py"), ("README.md", "README.md")]
     pairs += [(f"sheetscan/{f}", f"sheetscan/{f}") for f in os.listdir(os.path.join(src, "sheetscan")) if f.endswith(".py")]
     stale = [a for a, b in pairs if not filecmp.cmp(os.path.join(src, a), os.path.join(dst, b), shallow=False)]
     assert not stale, f"skill copy is stale: {stale}. Run tools/sheetscan/bundle.sh"

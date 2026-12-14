@@ -34,7 +34,7 @@ Area: the auto rooms run 3 in. into the walls (heavy, Rod Dec 14). The hand trac
 - **1E coat closet (8 sf):** not found. Open.
 - **Master bedrooms on 2C and 2D:** split in two by a hatched soffit or beam band drawn as two lines. A split counts heavy (more heads), so it's the safer miss.
   - A per-pixel "hatch inside means ceiling" test was tried. It opened real walls (the 1A bedroom merged into the living room) and was backed out. Merging loses heads.
-- **Dens and vestibules:** merged with the living room through cased openings (2A Den, 2C-ACC Den, 3A Vest/closet). Under the house rule a cased opening is not a wall, but Rev 3 counted them separately. Rod's call.
+- **Dens and vestibules (Rod, Dec 14):** dens can be open, so a den merged with the living room through a cased opening is one space and head spacing governs (2A Den, 2C-ACC Den). That's correct, not a miss, even though Rev 3 traced them separately. Vestibules are normally behind a door, so a vestibule merged with another space is flagged to find the door on the floor plan (3A Vest/closet). Whether a cased opening counts as a wall is on the Code Calls question list.
 - **Untagged junk:** wall cavities and chases of 10-35 sf come out as spaces. They still need to be told apart from real closets before the untagged list can be counted.
 
 ## Next

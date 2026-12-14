@@ -1209,12 +1209,14 @@ def find_freeze(sheets):
                            ([f"{len(wall_ci)} rigid / polyiso mention(s) with no roof words: wall insulation, "
                              f"ignored."] if wall_ci else [])})
     advice = {
-        "canopy / porte-cochere": "outside the envelope: covered only where it is MORE THAN 4 FT DEEP (house rule, "
-                                  "Rod Dec 14) - measure it off the RCP / section; if covered, dry pendents / dry "
-                                  "sidewalls (or a dry system)",
-        "exterior soffit / overhang": "exterior soffit outside the insulation: covered only where it is MORE THAN "
-                                      "4 FT DEEP (house rule, Rod Dec 14) - measure it off the RCP / section; if "
-                                      "covered, dry heads",
+        "canopy / porte-cochere": "outside the envelope: covered only where it EXTENDS OUT MORE THAN 4 FT from the "
+                                  "wall (projection, not height; house rule, Rod Dec 14) - measure it off the RCP / "
+                                  "plan; if covered, dry pendents / dry sidewalls (or a dry system). Its height "
+                                  "matters for obstructions: check the section",
+        "exterior soffit / overhang": "exterior soffit outside the insulation: covered only where it EXTENDS OUT "
+                                      "MORE THAN 4 FT from the wall (projection, not height; house rule, Rod Dec 14) "
+                                      "- measure it off the RCP / plan; if covered, dry heads. Its height matters "
+                                      "for obstructions: check the section",
         "balconies / decks": "exposed: dry sidewalls if sprinklered (NFPA 13 / 13R balconies); check the bid "
                              "alternates",
         "parking garage": "check if heated; an unheated / open garage needs a dry system (or antifreeze limits)",
@@ -1244,11 +1246,11 @@ def find_freeze(sheets):
         if label == "exterior soffit / overhang" and entry:
             conf = "likely"
             notes.append(f"{len(entry)} mention(s) tie the soffit to an entry / canopy (e.g. '{entry[0]['match']}' on "
-                         f"{entry[0]['sheet']}): entry canopy soffit outside the envelope; dry pendents if it is "
-                         f"more than 4 ft deep.")
+                         f"{entry[0]['sheet']}): entry canopy soffit outside the envelope; dry pendents if it extends "
+                         f"out more than 4 ft.")
         verdict = "DRY HEADS / DRY SYSTEM LIKELY" if conf == "likely" else "CHECK - possible dry heads"
         if label in ("canopy / porte-cochere", "exterior soffit / overhang"):
-            verdict = "DRY HEADS IF OVER 4 FT DEEP" if conf == "likely" else "CHECK - dry heads if over 4 ft deep"
+            verdict = "DRY HEADS IF IT EXTENDS OUT OVER 4 FT" if conf == "likely" else "CHECK - dry heads if it extends out over 4 ft"
         if heated:
             notes.append(f"Heat words near {len(heated)} mention(s) (e.g. '{heated[0]['heat_words_nearby']}'): "
                          f"may be heated.")
