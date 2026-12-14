@@ -43,3 +43,15 @@ Area: the auto rooms run 3 in. into the walls (heavy, Rod Dec 14). The hand trac
 2. Sort untagged spaces: balcony (exterior, open on one side), chase or cavity (no door, narrow), real room.
 3. Soffit bands: decide by the band's own two lines (both thin, parallel, room-long) rather than by hatch.
 4. Rerun the solver comparison after each change. Target: tagged plus real untagged equals the hand count per unit.
+
+## How to rerun (scripts in `validation/`)
+
+Needs the unit sheets in `tools/headcount/src/` and `png/` (gitignored; see the repo `CLAUDE.md`).
+
+```
+tools/roomfinder/validation/run_all.sh OUT                  # room finder on the 13 unit sheets
+python3 tools/roomfinder/validation/compare.py OUT          # IoU per room vs the hand traces
+python3 tools/roomfinder/validation/solve_cmp.py OUT [1A ..] # Rev 3 solver: record vs hand vs auto heads
+```
+
+`solve_cmp.py` runs on a temp copy of `tools/headcount`, so the bid record (`fx/solved.json`) is read, never written.
