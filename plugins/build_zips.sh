@@ -6,6 +6,7 @@
 # Base check first (plugins/README.md): the newest zip in the Fire Division Library is the current version.
 set -euo pipefail
 cd "$(dirname "$0")"
+python3 -I check_skills.py
 TEAM_DROP=(division-transition mack-drafting-rods-emails greg-knowledge-capture)
 SRC=mack-fire-division
 OUT=$(realpath -m "${1:-dist}")
@@ -15,7 +16,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 # full
-(cd "$SRC" && rm -f "$OUT/mack-fire-division v$VER.zip" && zip -qrX "$OUT/mack-fire-division v$VER.zip" .claude-plugin skills -x '*/__pycache__/*' '*.pyc')
+(cd "$SRC" && rm -f "$OUT/mack-fire-division v$VER.zip" && zip -qrX "$OUT/mack-fire-division v$VER.zip" .claude-plugin CHANGELOG.md skills -x '*/__pycache__/*' '*.pyc')
 
 # team
 cp -r "$SRC" "$TMP/team"
@@ -26,6 +27,8 @@ root, drop = sys.argv[1], sys.argv[2:]
 pj = os.path.join(root, ".claude-plugin", "plugin.json")
 j = json.load(open(pj))
 j["description"] = ("Team build. " + j["description"]).replace(", Greg capture, division hub and Rod's email voice", " and division hub")
+if len(j["description"]) > 500:
+    sys.exit(f"Team plugin description {len(j['description'])} chars > 500 (install fails)")
 json.dump(j, open(pj, "w"), indent=2)
 # point leftover mentions of the dropped skills somewhere a team member can follow
 fix = {
@@ -49,5 +52,5 @@ for dp, _, fs in os.walk(os.path.join(root, "skills")):
 if left:
     sys.exit("Team build still mentions dropped skills:\n" + "\n".join(left))
 PY
-(cd "$TMP/team" && rm -f "$OUT/mack-fire-division v$VER - Team.zip" && zip -qrX "$OUT/mack-fire-division v$VER - Team.zip" .claude-plugin skills -x '*/__pycache__/*' '*.pyc')
+(cd "$TMP/team" && rm -f "$OUT/mack-fire-division v$VER - Team.zip" && zip -qrX "$OUT/mack-fire-division v$VER - Team.zip" .claude-plugin CHANGELOG.md skills -x '*/__pycache__/*' '*.pyc')
 ls -la "$OUT"/*"v$VER"*

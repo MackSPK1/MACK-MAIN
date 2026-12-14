@@ -8,7 +8,12 @@ Fails (exit 1) when any skill breaks a cap. House rule (Rod, Dec 14, 2026; Divis
 Maintenance): descriptions are triggers only, 700 characters max. Anthropic's hard caps are
 1,024 characters for the description and 64 for the name; SKILL.md body under 500 lines is
 Anthropic's guidance, held here as a hard stop.
+
+Also checks each plugin's .claude-plugin/plugin.json (Rod, Dec 14, 2026): description 500
+characters max (the install fails over 500; v1.0.11 hit it), and CHANGELOG.md next to it has a
+line for the current version. Version notes go in CHANGELOG.md, never in the description.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -18,6 +23,7 @@ DESC_HARD = 1024
 NAME_HARD = 64
 BODY_LINES = 500
 WARN_AT = 600  # heads-up: description is getting long
+PLUGIN_DESC_HARD = 500  # plugin.json description; install fails over this
 
 ROOT = Path(__file__).resolve().parent
 
@@ -75,6 +81,32 @@ def check(path):
     return skill, len(desc), body_lines, len(name), errors, warns
 
 
+def check_plugins():
+    """plugin.json description cap and a CHANGELOG.md line for the current version."""
+    failed = 0
+    for pj in sorted(ROOT.glob("*/.claude-plugin/plugin.json")):
+        plugin = pj.parent.parent
+        errors = []
+        try:
+            j = json.loads(pj.read_text(encoding="utf-8"))
+        except Exception as e:
+            errors.append(f"plugin.json doesn't parse: {e}")
+            j = {}
+        desc, ver = j.get("description", ""), j.get("version", "")
+        if len(desc) > PLUGIN_DESC_HARD:
+            errors.append(f"plugin description {len(desc)} chars > {PLUGIN_DESC_HARD} (install fails; version notes go in CHANGELOG.md)")
+        cl = plugin / "CHANGELOG.md"
+        if not cl.exists():
+            errors.append("CHANGELOG.md missing")
+        elif ver and not re.search(rf"^- v{re.escape(ver)}\b", cl.read_text(encoding="utf-8"), re.M):
+            errors.append(f"CHANGELOG.md has no '- v{ver}' line")
+        print(f"plugin {plugin.name} v{ver}: description {len(desc)} chars  {'FAIL' if errors else 'ok'}")
+        for e in errors:
+            print(f"    x {e}")
+        failed += bool(errors)
+    return failed
+
+
 def targets(args):
     if not args:
         return sorted(ROOT.glob("*/skills/*/SKILL.md"))
@@ -86,6 +118,7 @@ def targets(args):
 
 
 def main(argv):
+    pfailed = check_plugins() if len(argv) < 2 else 0
     files = targets(argv[1:])
     if not files:
         print("no SKILL.md files found")
@@ -102,7 +135,7 @@ def main(argv):
             print(f"    ! {w}")
         failed += bool(errors)
     print(f"\n{len(files)} skills, {failed} failed (caps: description {DESC_HOUSE} house / {DESC_HARD} hard, body {BODY_LINES} lines)")
-    return 1 if failed else 0
+    return 1 if failed or pfailed else 0
 
 
 if __name__ == "__main__":
