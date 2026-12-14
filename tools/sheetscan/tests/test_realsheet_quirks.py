@@ -122,3 +122,18 @@ def test_act_grid_backs_up_a_view_with_no_dims(result):
     assert c["status"] == "CONFIRMED_WEAK", c
     assert c["tile_grid"]["agrees"] is True
     assert abs(c["tile_grid"]["module_ft_at_note"] - 2.0) < 0.05
+
+
+def test_split_area_two_views_touching():
+    """Floor plan and RCP drawn touching (Commerce IV 2B): one area, two titles -> cut in the gutter."""
+    from sheetscan.scale import split_area
+    segs = []
+    for x0 in (0, 420):  # two 400-pt drawings, 20-pt gutter crossed by one line
+        for k in range(0, 401, 20):
+            segs.append((x0, k, x0 + 400, k))
+            segs.append((x0 + k, 0, x0 + k, 400))
+    segs.append((390, 200, 430, 200))
+    n1 = {"cx": 50, "cy": 420, "bbox": [20, 415, 80, 425]}
+    n2 = {"cx": 470, "cy": 420, "bbox": [440, 415, 500, 425]}
+    b2, b1 = split_area([0, 0, 820, 430], [n2, n1], segs)
+    assert 400 <= b1[2] <= 420 and b2[0] == b1[2] and b1[0] == 0 and b2[2] == 820

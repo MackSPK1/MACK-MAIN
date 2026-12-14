@@ -67,9 +67,12 @@ def md(out, sheet_label):
         if wh and (wh["legend"] or wh["tags"]):
             L += ["", "Wall heights legend: " + ", ".join(f"{k} = {x}" for k, x in wh["legend"].items())]
             part = [t for t in wh["tags"] if t["full_height"] is False]
-            L.append(f"Wall tags read: {len(wh['tags'])}; not full height: {len(part)}")
+            unk = [t for t in wh["tags"] if t["full_height"] is None]
+            L.append(f"Wall tags read: {len(wh['tags'])}; below the ceiling: {len(part)}; can't tell: {len(unk)}")
             for t in part[:20]:
                 L.append(f"- {t['text']} at {t['at']}: {t['height']} - half wall, not a separation for the 6 ft rule")
+            for t in unk[:20]:
+                L.append(f"- {t['text']} at {t['at']}: {t['height']} - check against the ceiling over it")
         L.append("")
     L += ["Counting aid, not the count of record. Check every outline against the sheet before solving "
           "(Dec 8 lesson). Doors count as walls; cased openings closed as doors are listed in the JSON (openings)."]
@@ -114,9 +117,9 @@ def main(argv=None):
     out = {"tool": "roomfinder", "version": __version__, "run_at": datetime.datetime.now().isoformat(timespec="seconds"),
            "file": os.path.basename(a.pdf), "page": a.page,
            "coords": "full-sheet px at 144 dpi (PDF points x 2, origin top-left)", "views": []}
-    wh = wall_heights(page, sc)
-    for i, (vw, v) in enumerate(views):
-        res = find_rooms(page, vw, door_max_ft=a.door_max)
+    results = [find_rooms(page, vw, door_max_ft=a.door_max) for vw, _ in views]
+    wh = wall_heights(page, [h for res in results for r in res["rooms"] for h in r["ceiling"]["heights_ft"]])
+    for i, ((vw, v), res) in enumerate(zip(views, results)):
         overlay(res, os.path.join(a.out, f"{stem}_rooms_{i + 1}.png"))
         res.pop("_debug")
         for r in res["rooms"]:

@@ -402,6 +402,47 @@ def text_masks(sheet):
                      if not p.get("color") and (p.get("fill") or "").lower() == "#ffffff")
 
 
+def split_area(bbox, notes, segs):
+    """Two or more views drawn touching each other (floor plan and RCP side by side) come out as one area.
+    Cut it at the emptiest column (or row) between each pair of view titles. Returns one bbox per note, in
+    the order given (Commerce IV 2B/2C/2D, Dec 14)."""
+    x0, y0, x1, y1 = bbox
+    xs = sorted(n["cx"] for n in notes)
+    ys = sorted(n["cy"] for n in notes)
+    horiz = (xs[-1] - xs[0]) >= (ys[-1] - ys[0])
+    lo, hi = (x0, x1) if horiz else (y0, y1)
+    nb = max(1, int((hi - lo) // 6))
+    prof = np.zeros(nb)
+    a = np.array([q[:4] for q in segs], float).reshape(-1, 4)
+    if len(a):
+        inside = (np.minimum(a[:, 0], a[:, 2]) >= x0) & (np.maximum(a[:, 0], a[:, 2]) <= x1) & \
+                 (np.minimum(a[:, 1], a[:, 3]) >= y0) & (np.maximum(a[:, 1], a[:, 3]) <= y1)
+        a = a[inside]
+        u0, u1 = (a[:, 0], a[:, 2]) if horiz else (a[:, 1], a[:, 3])
+        b0 = np.clip(((np.minimum(u0, u1) - lo) // 6).astype(int), 0, nb - 1)
+        b1 = np.clip(((np.maximum(u0, u1) - lo) // 6).astype(int), 0, nb - 1)
+        np.add.at(prof, b0, 1)
+        np.add.at(prof, np.minimum(b1 + 1, nb - 1), -1)
+        prof = np.cumsum(prof)  # segments crossing each strip
+    order = sorted(notes, key=lambda n: n["cx"] if horiz else n["cy"])
+    cuts = []
+    for n1, n2 in zip(order, order[1:]):
+        p1 = (n1["bbox"][2] if horiz else n1["bbox"][3]) - lo
+        p2 = (n2["bbox"][0] if horiz else n2["bbox"][1]) - lo
+        i1, i2 = int(p1 // 6), int(p2 // 6)
+        if i2 <= i1:
+            cuts.append((p1 + p2) / 2 + lo)
+            continue
+        seg = prof[i1:i2]
+        k = int(np.flatnonzero(seg == seg.min())[-1])  # emptiest strip; ties go to the later view's side
+        cuts.append(lo + (i1 + k) * 6 + 3)
+    edges = [lo] + cuts + [hi]
+    out = {}
+    for n, a0, a1 in zip(order, edges, edges[1:]):
+        out[id(n)] = [a0, y0, a1, y1] if horiz else [x0, a0, x1, a1]
+    return [out[id(n)] for n in notes]
+
+
 def analyze(sheet, seg_grid=None, page=None):
     """page: the PyMuPDF page, for the tile grid ruler (optional). Return dict(title_block, sheet_scale, views[], view_at(x,y) helper data)."""
     tb = find_title_block(sheet)
@@ -446,8 +487,9 @@ def analyze(sheet, seg_grid=None, page=None):
         mine = [n for n in view_notes if n.get("area") == ar["id"]]
         if not mine:
             continue
-        for n in mine:
-            views.append({"id": len(views), "area": ar["id"], "bbox": ar["bbox"], "note": n,
+        boxes = split_area(ar["bbox"], mine, segs) if len(mine) > 1 else [ar["bbox"]]
+        for n, bb in zip(mine, boxes):
+            views.append({"id": len(views), "area": ar["id"], "bbox": bb, "note": n,
                           "title": view_title(sheet, n), "declared": {k: n[k] for k in ("kind", "factor", "label")},
                           "declared_from": "view note"})
     # areas with no note of their own take the title block scale if it has a number. Without one, an area

@@ -33,7 +33,9 @@ def _ft(txt):
     return int(m.group(1)) + int(m.group(2)) / 12 if m else None
 
 
-def wall_heights(page, sc=None):
+def wall_heights(page, ceilings_ft=None):
+    """ceilings_ft: the ceiling heights read off the RCP. A wall at or above the highest one reaches the ceiling
+    (full height); below the lowest one it's a half wall; in between depends on the room (None = check)."""
     lines = _lines(page)
     legend = {}
     heads = [b for t, b in lines if t.upper().startswith("WALL HEIGHTS")]
@@ -51,12 +53,7 @@ def wall_heights(page, sc=None):
             lim = min(nxt) if nxt else 1e9
             vals = [tt for xx, tt in right if xx < lim]
             legend[t] = " ".join(vals).strip()
-    ceil_max = None
-    for t, b in lines:
-        if "A.F.F" in t.upper() or "AFF" in t.upper():
-            f = _ft(t)
-            if f and (ceil_max is None or f > ceil_max):
-                ceil_max = f
+    hs = sorted(h for h in (ceilings_ft or []) if h)
     tags = []
     for t, b in lines:
         m = TAG_RE.match(t)
@@ -70,7 +67,14 @@ def wall_heights(page, sc=None):
             full = True
         else:
             f = _ft(val)
-            full = None if f is None else (True if (ceil_max and f >= ceil_max - 0.01) else False)
+            if f is None or not hs:
+                full = None
+            elif f >= hs[-1] - 0.01:
+                full = True
+            elif f < hs[0] - 0.01:
+                full = False
+            else:
+                full = None
         tags.append({"text": t, "type": int(m.group(1)), "height": val or "(blank in legend)", "full_height": full,
                      "at": [round((b[0] + b[2])), round((b[1] + b[3]))]})
     notes = [t for t, b in lines if NOTE_RE.search(t)]

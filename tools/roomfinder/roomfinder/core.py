@@ -28,12 +28,16 @@ DOOR_MAX_FT = 6.5     # widest opening closed as a door (bypass / bifold laundry
 WALL_MAX_FT = 1.25    # thickest wall band
 TICK_MAX_FT = 0.75    # loose pieces smaller than this are ticks / symbols, not walls
 TAGBOX_MAX_FT = 4.0   # loose closed shapes holding a text line (tag boxes, ceiling tag ovals)
+PINCH_FT = (2.5, 3.0, 3.5, 4.0)  # disc sizes tried to cut a leaking tagged room off at its door
+OPENING_MIN_FT = 1.75  # list wall gaps this wide or wider
 SLOT_FT = 0.8         # free space narrower than this is a wall cavity or a slot, not room
 MIN_ROOM_SF = 4.0
+GROW_FT = 0.25  # rooms run 3 in. into their walls (about wall centerline): heavy, never light (Rod, Dec 14)
 FRAMED = 215          # gray level that counts as a line drawn across an opening
 
 ROOM_NO_RE = re.compile(r"^(?:[0-9A-Z]{1,4}-)?[0-9]{2,4}[A-Z]?$|^[A-Z]{1,2}[0-9]{1,2}$")
 CEIL_TYPE_RE = re.compile(r"^(GYP|ACT|OPN|SOF|EXP|CLG|ACP|WD|MTL|PLAS|GWB|OTD)[- ]?\d{0,2}[A-Z]?$")
+SHEET_REF_RE = re.compile(r"^[A-Z]{1,2}-?\d{3}[A-Z]?$")
 HEIGHT_RE = re.compile(r"^(\d{1,2})'\s*-?\s*(\d{1,2})(?:\s*(\d)/(\d))?\"?$")
 NAME_RE = re.compile(r"^[A-Z][A-Z0-9 .&/'-]*$")
 
@@ -253,6 +257,8 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
             framed = (g[y0:y1, sl[1]] < FRAMED).mean(1).max() >= 0.7
             if framed:
                 keep[sl] |= comp
+            if wd < OPENING_MIN_FT * ppf:
+                continue  # slivers and corner nicks: closed or not, not worth listing
             ys, xs = sl[0], sl[1]
             box = (xs.start, ys.start, xs.stop, ys.stop) if orient == "h" else (ys.start, xs.start, ys.stop, xs.stop)
             a, b = view.w2s(box[0], box[1]), view.w2s(box[2], box[3])
@@ -281,6 +287,8 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
                         and NAME_RE.match(o["text"].strip()) and not ROOM_NO_RE.match(o["text"].strip())
                         and not CEIL_TYPE_RE.match(o["text"].strip())])
         name = " ".join(x for _, x in above[-2:])
+        if SHEET_REF_RE.match(s) and not name:
+            continue  # sheet number or section/detail reference, not a room
         wx, wy = view.p2w(cx, cy)
         tags.append({"number": s, "name": name, "at": [round(v) for v in view.w2s(wx, wy)], "_w": (wx, wy)})
 
@@ -293,17 +301,71 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
     for t in tags:
         t["region"] = region_at(*t["_w"])
 
-    # ceiling tags: type and height text inside the view
+    # A tagged room that runs out to the edge of the view leaked through an opening the wall pass missed
+    # (a unit entry door drawn light on the RCP, a wide cased opening). Pinch it at its narrowest neck:
+    # open the leaked space with a disc (distance transform), keep the piece under the tag, give the
+    # corners it lost back by nearest piece, and stop as soon as it no longer touches the edge. Flagged for a look.
+    pinched = {}
+    nxt = nr
+    for t in tags:
+        L0 = t["region"]
+        if L0 not in border or not L0:
+            continue
+        leak = rlab == L0
+        dist = ndi.distance_transform_edt(leak)
+        x, y = int(t["_w"][0]), int(t["_w"][1])
+        for dia_ft in PINCH_FT:
+            rad = dia_ft * ppf / 2
+            core = dist > rad
+            cl, _ = ndi.label(core)
+            v = cl[max(y - 20, 0):y + 21, max(x - 20, 0):x + 21]
+            v = v[v > 0]
+            if not len(v):
+                break  # the tag sits in a spot narrower than the disc
+            mine = np.bincount(v).argmax()
+            # opened pieces (disc-rounded), then every leftover corner pixel goes to the nearest piece, so the
+            # room keeps its square corners and the cut lands in the neck
+            opened = (ndi.distance_transform_edt(cl == 0) <= rad + 1) & leak
+            ol = np.where(opened, cl, 0)
+            _, (iy, ix) = ndi.distance_transform_edt(ol == 0, return_indices=True)
+            near = ol[iy, ix]
+            pl, _ = ndi.label((near == mine) & leak)
+            cy0, cx0 = np.argwhere(cl == mine)[0]
+            piece = pl == pl[cy0, cx0]
+            if piece[0].any() or piece[-1].any() or piece[:, 0].any() or piece[:, -1].any():
+                continue
+            nxt += 1
+            rlab[piece] = nxt
+            pinched[nxt] = dia_ft
+            for t2 in tags:
+                if t2["region"] == L0 and piece[int(t2["_w"][1]), int(t2["_w"][0])]:
+                    t2["region"] = nxt
+            break
+    nr = nxt
+
+    # ceiling tags: "GYP-1  9' - 0"" - a type, with its height beside it (right of it on the same row).
+    # A height with no type beside it is a dimension string, not a ceiling height.
+    def _c(bx):
+        return (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2
+
     ceil_texts = []
     for t in texts:
         s = t["text"].strip()
-        bx = t["bbox"]
-        w = view.p2w((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2)
         parts = s.split()
         typ = next((p for p in parts if CEIL_TYPE_RE.match(p)), None)
-        hgt = parse_height(s) if not typ else (parse_height(" ".join(parts[1:])) if len(parts) > 1 else None)
-        if typ or hgt:
-            ceil_texts.append({"type": typ, "height_ft": hgt, "_w": w})
+        if not typ:
+            continue
+        hgt = parse_height(" ".join(parts[1:])) if len(parts) > 1 else None
+        bx = t["bbox"]
+        th = bx[3] - bx[1]
+        if hgt is None:
+            for o in texts:
+                ob = o["bbox"]
+                same_row = abs(_c(ob)[1] - _c(bx)[1]) < 0.5 * th and 0 <= ob[0] - bx[2] < 4 * th
+                if same_row and parse_height(o["text"].strip()):
+                    hgt = parse_height(o["text"].strip())
+                    break
+        ceil_texts.append({"type": typ, "height_ft": hgt, "_w": view.p2w(*_c(bx))})
 
     # hatch density (vector short strokes) for the gyp speckle
     speck = []
@@ -326,6 +388,11 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
         if area < MIN_ROOM_SF:
             continue
         m = ndi.binary_fill_holes(m)
+        clear_sf = m.sum() / ppf ** 2
+        # heavy, not light: grow into the walls around it, about to the wall centerline. Only into wall pixels,
+        # so it never reaches across a wall into the next room.
+        m = m | ((ndi.distance_transform_edt(~m) <= GROW_FT * ppf) & W)
+        area = m.sum() / ppf ** 2
         sl = ndi.find_objects(m.astype(int))[0]
         my = [t for t in tags if t["region"] == i]
         names = [t["name"] for t in my if t["name"]]
@@ -367,6 +434,9 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
         label = " / ".join(dict.fromkeys(names)) if names else ""
         if not nums:
             flags.append("untagged space")
+        if i in pinched:
+            flags.append(f"ran out of the view through an opening the wall pass missed; cut off at a "
+                         f"{pinched[i]:g} ft neck: check this outline against the sheet")
         up = label.upper()
         if any(wd in up for wd in FREEZE_WORDS):
             flags.append("possible freeze area (name): dry heads or other protection? check envelope")
@@ -376,6 +446,7 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
             "name": label or f"UNTAGGED {len(rooms) + 1}",
             "numbers": nums,
             "area_sf": round(float(area), 1),
+            "clear_sf": round(float(clear_sf), 1),
             "ceiling": {"types": types, "heights_ft": heights, "finish": finish,
                         "hatch_strokes_per_sf": round(sp_density, 1), "tile_grid": act},
             "small_room": any(wd in up.split() or wd in up for wd in SMALL_WORDS),
@@ -387,6 +458,9 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
     # tags that missed every room
     orphan = [t for t in tags if not any(r["_label"] == t["region"] for r in rooms)]
     flags = []
+    if not tags:
+        flags.append("no room tags on this view (look for them on the floor plan or a typical-unit sheet): "
+                     "every space below is UNTAGGED - name and check each one")
     for t in orphan:
         flags.append(f"room tag {t['number']} {t['name']} did not land in a closed room: open to outside or "
                      "a wall gap - check the outline")
