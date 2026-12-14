@@ -78,7 +78,7 @@ def scan_page(page, args, stem, outdir):
             flags.append("OCR sheet: symbol counts are not available from the image. Count from tiles by eye.")
 
     seg_grid = build_seg_grid(sheet["segs"])
-    sc = analyze(sheet, seg_grid)
+    sc = analyze(sheet, seg_grid, page if method == "vector" else None)
     syms = families(sheet, sc) if sheet["paths"] else []
     tags = tag_counts(sheet, sc)
     stated = stated_quantities(sheet, sc)

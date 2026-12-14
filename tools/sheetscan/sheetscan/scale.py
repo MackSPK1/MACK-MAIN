@@ -10,6 +10,7 @@ The check is the point. A wrong scale throws off head spacing at bid (coverage s
 after award, and nothing else on the sheet will tell you.
 """
 import math
+import re
 import statistics
 import numpy as np
 
@@ -158,8 +159,9 @@ def build_seg_grid(segs, cell=24.0):
     return g
 
 
-def measure_dim(t, segs, grid):
-    """Measure the dimension line that goes with dimension text t. Returns (points, method) or None."""
+def measure_dim(t, segs, grid, skip=frozenset()):
+    """Measure the dimension line that goes with dimension text t. Returns (points, method) or None.
+    skip: path ids to ignore (white text masks: unstroked white fills behind text, see text_masks)."""
     ux, uy = t["dir"]
     x0, y0, x1, y1 = t["bbox"]
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -174,9 +176,9 @@ def measure_dim(t, segs, grid):
     reach = tw / 2 + 2 * sz
     cand = []
     for k in grid.query(cx - reach - 3 * sz, cy - reach - 3 * sz, cx + reach + 3 * sz, cy + reach + 3 * sz):
-        sx0, sy0, sx1, sy1, _ = segs[k]
+        sx0, sy0, sx1, sy1, pid = segs[k]
         L = math.hypot(sx1 - sx0, sy1 - sy0)
-        if L < 2:
+        if L < 2 or pid in skip:
             continue
         if abs(((sx1 - sx0) * uy - (sy1 - sy0) * ux) / L) > PAR_SIN:
             continue
@@ -211,9 +213,9 @@ def measure_dim(t, segs, grid):
             for j in grid.query(ex - gap, ey - gap, ex + gap, ey + gap):
                 if j in seen:
                     continue
-                qx0, qy0, qx1, qy1, _ = segs[j]
+                qx0, qy0, qx1, qy1, qid = segs[j]
                 L = math.hypot(qx1 - qx0, qy1 - qy0)
-                if L < 2 or abs(((qx1 - qx0) * uy - (qy1 - qy0) * ux) / L) > PAR_SIN:
+                if L < 2 or qid in skip or abs(((qx1 - qx0) * uy - (qy1 - qy0) * ux) / L) > PAR_SIN:
                     continue
                 _, p0 = axis(qx0, qy0)
                 _, p1 = axis(qx1, qy1)
@@ -237,10 +239,14 @@ def measure_dim(t, segs, grid):
     ax0, ay0 = cx + ux * lo + vx * off, cy + uy * lo + vy * off
     ax1, ay1 = cx + ux * hi + vx * off, cy + uy * hi + vy * off
     cuts = []
+    # Ignore marks too short to be a tick or extension line. Ceiling and floor hatch patterns (Revit
+    # GYP speckle: 1-pt gray dashes) cross dimension lines everywhere and were read as extension lines
+    # (Commerce IV A-110, Dec 14: every dim measured as the text width, check said STOP on a good sheet).
+    min_cut = max(2.0, 0.3 * sz)
     for k in grid.query(min(ax0, ax1) - 3, min(ay0, ay1) - 3, max(ax0, ax1) + 3, max(ay0, ay1) + 3):
-        sx0, sy0, sx1, sy1, _ = segs[k]
+        sx0, sy0, sx1, sy1, pid = segs[k]
         L = math.hypot(sx1 - sx0, sy1 - sy0)
-        if L < 1:
+        if L < min_cut or pid in skip:
             continue
         if abs(((sx1 - sx0) * uy - (sy1 - sy0) * ux) / L) < math.sin(math.radians(30)):
             continue
@@ -252,11 +258,21 @@ def measure_dim(t, segs, grid):
             continue
         s = a0 + (a1 - a0) * (off - o0) / (o1 - o0)
         if lo - 2 <= s <= hi + 2:
-            cuts.append(s)
-    left = [s for s in cuts if s < -tw / 2 + 1]
-    right = [s for s in cuts if s > tw / 2 - 1]
-    if left and right:
-        return min(right) - max(left), "extension lines"
+            sin_a = abs(((sx1 - sx0) * uy - (sy1 - sy0) * ux) / L)
+            mid_off = abs((o0 + o1) / 2 - off)
+            end_on = min(abs(o0 - off), abs(o1 - off)) <= 0.5
+            # architectural tick: ~45 deg slash centred on the dimension line, drawn whole or as two
+            # halves that start on the line (Revit)
+            tick = 0.5 <= sin_a <= 0.87 and (mid_off <= 1.0 or end_on) and L <= 3 * sz
+            cuts.append((s, tick))
+    # Prefer ticks when the line has them: on real sheets other linework (cabinets, fixtures, walls)
+    # crosses the dimension line between the ticks and was taken as the nearest "extension line".
+    for want, how in ((True, "ticks"), (None, "extension lines")):
+        pick = [s for s, t in cuts if want is None or t == want]
+        left = [s for s in pick if s < -tw / 2 + 1]
+        right = [s for s in pick if s > tw / 2 - 1]
+        if left and right:
+            return min(right) - max(left), how
     if hi - lo > 2:
         return hi - lo, "line ends"
     return None
@@ -333,13 +349,108 @@ def check_view(declared, dims):
     return v
 
 
-def analyze(sheet, seg_grid=None):
-    """Return dict(title_block, sheet_scale, views[], view_at(x,y) helper data)."""
+# ---------------------------------------------------------------- ACT grid: a second ruler
+# Grid finding is in tilegrid.py (read off the render: Revit exports ceiling patterns as fills with no lines).
+
+def grid_witness(grid, declared_factor):
+    """grid: tilegrid.summarize() result."""
+    """What the tile grid says about the declared scale. Supports or questions; never decides alone, because
+    a 1x1 or decorative grid looks the same as ACT in vector."""
+    if not grid or not declared_factor:
+        return None
+    ft = grid["module_pts"] / 72.0 * declared_factor / 12.0
+    w = dict(grid, module_ft_at_note=round(ft, 2))
+    if not (abs(ft - 2.0) <= 0.04 or abs(ft - 4.0) <= 0.08) and grid["windows"] < 3:
+        return None  # a small patch that isn't a 2 ft tile: noise (stair nosings, cabinets), say nothing
+    if abs(ft - 2.0) <= 0.04 or abs(ft - 4.0) <= 0.08:
+        w.update(agrees=True, note=f"Ceiling tile grid module reads {ft:.2f} ft at the note's scale: a 2 ft tile. "
+                                     "Agrees with the note.")
+    else:
+        std = None
+        for f in (16, 24, 32, 48, 64, 96, 128, 192):  # 3"..1/16" scales
+            if abs(grid["module_pts"] / 72.0 * f / 12.0 - 2.0) <= 0.04:
+                std = f
+        w.update(agrees=False, would_be_factor=std,
+                 note=(f"Ceiling grid module reads {ft:.2f} ft at the note's scale, not a 2 ft tile. "
+                       + (f"It would be a 2 ft tile at {factor_label(std)}. " if std else "")
+                       + "Could be a 1x1 or decorative grid, not ACT: look before using it either way."))
+    return w
+
+
+CEIL_TYPE_RE = re.compile(r"^[A-Z]{2,4}-\d{1,2}[A-Z]?$")
+
+
+def _in_ceiling_tag(t, texts):
+    """A ceiling height in a ceiling tag ("GYP-1 | 9'-0\"") is not a dimension string."""
+    first = t["text"].strip().split(" ")[0]
+    if CEIL_TYPE_RE.match(first):
+        return True  # tag read as one line: "GYP-1 9' - 0\""
+    x0, y0, x1, y1 = t["bbox"]
+    for o in texts:
+        if o is t or not CEIL_TYPE_RE.match(o["text"].strip()):
+            continue
+        a0, b0, a1, b1 = o["bbox"]
+        if abs((b0 + b1) / 2 - (y0 + y1) / 2) < 3 and 0 <= x0 - a1 <= 4 * t["size"]:
+            return True
+    return False
+
+
+def text_masks(sheet):
+    """Path ids of unstroked white fills: Revit/AutoCAD text backgrounds (masks). Their edges sit right at
+    the ends of the dimension text and were read as extension lines (Commerce IV, Dec 14)."""
+    return frozenset(p["id"] for p in sheet.get("paths", ())
+                     if not p.get("color") and (p.get("fill") or "").lower() == "#ffffff")
+
+
+def split_area(bbox, notes, segs):
+    """Two or more views drawn touching each other (floor plan and RCP side by side) come out as one area.
+    Cut it at the emptiest column (or row) between each pair of view titles. Returns one bbox per note, in
+    the order given (Commerce IV 2B/2C/2D, Dec 14)."""
+    x0, y0, x1, y1 = bbox
+    xs = sorted(n["cx"] for n in notes)
+    ys = sorted(n["cy"] for n in notes)
+    horiz = (xs[-1] - xs[0]) >= (ys[-1] - ys[0])
+    lo, hi = (x0, x1) if horiz else (y0, y1)
+    nb = max(1, int((hi - lo) // 6))
+    prof = np.zeros(nb)
+    a = np.array([q[:4] for q in segs], float).reshape(-1, 4)
+    if len(a):
+        inside = (np.minimum(a[:, 0], a[:, 2]) >= x0) & (np.maximum(a[:, 0], a[:, 2]) <= x1) & \
+                 (np.minimum(a[:, 1], a[:, 3]) >= y0) & (np.maximum(a[:, 1], a[:, 3]) <= y1)
+        a = a[inside]
+        u0, u1 = (a[:, 0], a[:, 2]) if horiz else (a[:, 1], a[:, 3])
+        b0 = np.clip(((np.minimum(u0, u1) - lo) // 6).astype(int), 0, nb - 1)
+        b1 = np.clip(((np.maximum(u0, u1) - lo) // 6).astype(int), 0, nb - 1)
+        np.add.at(prof, b0, 1)
+        np.add.at(prof, np.minimum(b1 + 1, nb - 1), -1)
+        prof = np.cumsum(prof)  # segments crossing each strip
+    order = sorted(notes, key=lambda n: n["cx"] if horiz else n["cy"])
+    cuts = []
+    for n1, n2 in zip(order, order[1:]):
+        p1 = (n1["bbox"][2] if horiz else n1["bbox"][3]) - lo
+        p2 = (n2["bbox"][0] if horiz else n2["bbox"][1]) - lo
+        i1, i2 = int(p1 // 6), int(p2 // 6)
+        if i2 <= i1:
+            cuts.append((p1 + p2) / 2 + lo)
+            continue
+        seg = prof[i1:i2]
+        k = int(np.flatnonzero(seg == seg.min())[-1])  # emptiest strip; ties go to the later view's side
+        cuts.append(lo + (i1 + k) * 6 + 3)
+    edges = [lo] + cuts + [hi]
+    out = {}
+    for n, a0, a1 in zip(order, edges, edges[1:]):
+        out[id(n)] = [a0, y0, a1, y1] if horiz else [x0, a0, x1, a1]
+    return [out[id(n)] for n in notes]
+
+
+def analyze(sheet, seg_grid=None, page=None):
+    """page: the PyMuPDF page, for the tile grid ruler (optional). Return dict(title_block, sheet_scale, views[], view_at(x,y) helper data)."""
     tb = find_title_block(sheet)
     areas, labels = view_areas(sheet, tb)
     notes = scale_notes(sheet)
     segs = sheet["segs"]
     grid = seg_grid or build_seg_grid(segs)
+    masks = text_masks(sheet)
 
     def area_at(x, y):
         j, i = int(y // CELL), int(x // CELL)
@@ -376,8 +487,9 @@ def analyze(sheet, seg_grid=None):
         mine = [n for n in view_notes if n.get("area") == ar["id"]]
         if not mine:
             continue
-        for n in mine:
-            views.append({"id": len(views), "area": ar["id"], "bbox": ar["bbox"], "note": n,
+        boxes = split_area(ar["bbox"], mine, segs) if len(mine) > 1 else [ar["bbox"]]
+        for n, bb in zip(mine, boxes):
+            views.append({"id": len(views), "area": ar["id"], "bbox": bb, "note": n,
                           "title": view_title(sheet, n), "declared": {k: n[k] for k in ("kind", "factor", "label")},
                           "declared_from": "view note"})
     # areas with no note of their own take the title block scale if it has a number. Without one, an area
@@ -449,7 +561,9 @@ def analyze(sheet, seg_grid=None):
         vid = view_at((x0 + x1) / 2, (y0 + y1) / 2)
         if vid is None:
             continue
-        m = measure_dim(t, segs, grid)
+        if _in_ceiling_tag(t, sheet["texts"]):
+            continue
+        m = measure_dim(t, segs, grid, masks)
         if not m:
             continue
         pts, how = m
@@ -460,6 +574,21 @@ def analyze(sheet, seg_grid=None):
                                    "implied_factor": round(implied, 3), "how": how, "bbox": t["bbox"]})
     for v in views:
         v["check"] = check_view(v["declared"], v["dims"])
+        dec = v["declared"]["factor"] if v["declared"] and v["declared"].get("factor") else None
+        gw = None
+        if page is not None and dec:
+            from .tilegrid import find_grids, summarize
+            import pymupdf
+            gs = find_grids(page, pymupdf.Rect(*v["bbox"]))
+            gw = grid_witness(summarize(gs) if len(gs) >= 2 else None, dec)
+        if gw:
+            v["check"]["tile_grid"] = gw
+            c = v["check"]
+            if gw["agrees"] and c["status"] == "UNCONFIRMED":
+                c.update(status="CONFIRMED_WEAK", note="No dimension strings; the ceiling tile grid (2 ft module) agrees "
+                                                      "with the note. Check one known dimension by hand.")
+            elif not gw["agrees"] and gw.get("would_be_factor") and c["status"] in ("UNCONFIRMED", "CONFIRMED_WEAK"):
+                c["note"] += " " + gw["note"]
         f = v["check"]["use_factor"]
         v["pts_per_ft"] = round(864.0 / f, 4) if f else None
         v["px_per_ft_144dpi"] = round(1728.0 / f, 3) if f else None
