@@ -1,6 +1,6 @@
 {
   "name": "mack-fire-division",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Mack Plumbing & Fire Suppression fire division skills: bid chain (bid intake, go/no-go, takeoff and plan review, pricing, QA, postmortem), PM (schedule, material, field coordination, change orders, manpower), GC relationships, Greg capture, division hub and Rod's email voice. Version history in CHANGELOG.md.",
   "author": {
     "name": "Rod Gordon"

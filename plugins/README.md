@@ -13,6 +13,7 @@
 - v1.0.11 (Dec 14): Phase A extras scanner (`phasea.py`) bundled in `mack-two-phase-plan-review` with one line in the skill telling it to run it; `bundle.sh` now copies the `phasea.py` entry too. Exterior soffit and canopy rule in it: covered only where they extend out more than 4 ft (Rod, Dec 14).
 
 - v1.0.11 republished (Dec 14): the plugin description had grown to 920 characters with the version history and the install refused it (500 max). Description cut to 309; history moved to `mack-fire-division/CHANGELOG.md`; `check_skills.py` now fails a plugin description over 500 or a version with no CHANGELOG line; `build_zips.sh` runs the check first and ships CHANGELOG.md in both zips. Skills unchanged.
+- v1.0.12 (Dec 14, not published yet): `mack-two-phase-plan-review` 678 to 565 characters and `pm-field-coordination` 660 to 555, headroom under the 700 cap. Ships with the next update; start that one from here.
 
 ## Release notes (Rod, Dec 14, 2026)
 

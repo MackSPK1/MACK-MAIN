@@ -1,6 +1,6 @@
 ---
 name: "pm-field-coordination"
-description: "Runs Mack's fire sprinkler field coordination on a live job, from permit to final inspection: trade coordination and BIM meetings, routing conflicts found in the field, other trades installing off the approved drawings (the HVAC fight), AHJ plan-review comments and contingencies, and inspections, including a failed one. Use for a reroute or clash on site, a coordination meeting, another trade in our way, a plan-review letter or contingency, an inspection coming up or failed, or NFPA 13/13R or Ohio code on a live job. Not for checking new design or shop drawings (Phase B in mack-two-phase-plan-review) or pricing the extra work (change-order-management)."
+description: "Runs Mack's fire sprinkler field coordination on a live job, permit to final inspection: coordination and BIM meetings, field routing conflicts, other trades off the approved drawings (the HVAC fight), AHJ plan-review comments and contingencies, and inspections. Use for a reroute or clash on site, another trade in our way, a plan-review letter, an inspection coming up or failed, or NFPA 13/13R or Ohio code on a live job. Not for new design or shop drawing checks (Phase B in mack-two-phase-plan-review) or pricing extra work (change-order-management)."
 ---
 
 # Field Coordination: Trades, AHJ and Inspections

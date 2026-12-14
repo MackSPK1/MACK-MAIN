@@ -1,6 +1,6 @@
 ---
 name: "mack-two-phase-plan-review"
-description: "Runs Mack's sprinkler bid takeoff and two-phase plan review. At bid: the bid scan and addendum, portal and RFI-answer checks, then Phase A (after bid-go-no-go, before bid-pricing-margin): plan scan with scale check, head count markup, material takeoff (MTO), code questions through Code Calls, and the numbered register. After award: Phase B checks the design and shop drawings against the bid. Use for run the bid scan, a plan set to take off or check, head count or markup, heads, footage, MTO, scale or code on a bid, an addendum, shop drawings in, or ok to fab. Not for live-job field work or inspections (pm-field-coordination) or ordering material (pm-material-logistics)."
+description: "Runs Mack's sprinkler bid takeoff and two-phase plan review. At bid: the bid scan, addendum, portal and RFI-answer checks, then Phase A: plan scan and scale check, head count markup, material takeoff (MTO), code questions and the register. After award: Phase B checks design and shop drawings against the bid. Use for run the bid scan, a plan set, head count or markup, footage, MTO, scale or code on a bid, an addendum, shop drawings in, or ok to fab. Not for live-job field work or inspections (pm-field-coordination) or ordering material (pm-material-logistics)."
 ---
 
 # Takeoff and Two-Phase Plan Review
