@@ -1,7 +1,7 @@
 {
   "name": "mack-fire-division",
   "version": "1.0.11",
-  "description": "Mack Plumbing & Fire Suppression fire division skills: bid chain (bid intake, go/no-go, takeoff and plan review, pricing, QA, postmortem), PM, GC relationships, Greg capture, division hub and Rod's email voice. Exported Dec 4, 2026; v1.0.5 Dec 12, 2026; v1.0.6 Dec 12, 2026 (schedule diff owned by pm-schedule-tracking); v1.0.7 Dec 13, 2026 (plan scan and scale check first in Phase A, Sheet Scan bundled in mack-two-phase-plan-review); v1.0.8 Dec 14, 2026, two parallel chats (takeoff description triggers only; pm-design-review split into Phase B and pm-field-coordination / Sheet Scan reads real Revit sheets, ACT grid scale witness, touching views split); v1.0.9 Dec 14, 2026 (change-order-management comes last); v1.0.10 Dec 14, 2026 (both v1.0.8 lines and v1.0.9 in one release); v1.0.11 Dec 14, 2026 (Phase A extras scanner bundled: fire backflow, stairs and standpipes, riser, incoming main, freeze / dry areas).",
+  "description": "Mack Plumbing & Fire Suppression fire division skills: bid chain (bid intake, go/no-go, takeoff and plan review, pricing, QA, postmortem), PM (schedule, material, field coordination, change orders, manpower), GC relationships, Greg capture, division hub and Rod's email voice. Version history in CHANGELOG.md.",
   "author": {
     "name": "Rod Gordon"
   }

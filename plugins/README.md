@@ -12,9 +12,15 @@
 
 - v1.0.11 (Dec 14): Phase A extras scanner (`phasea.py`) bundled in `mack-two-phase-plan-review` with one line in the skill telling it to run it; `bundle.sh` now copies the `phasea.py` entry too. Exterior soffit and canopy rule in it: covered only where they extend out more than 4 ft (Rod, Dec 14).
 
+- v1.0.11 republished (Dec 14): the plugin description had grown to 920 characters with the version history and the install refused it (500 max). Description cut to 309; history moved to `mack-fire-division/CHANGELOG.md`; `check_skills.py` now fails a plugin description over 500 or a version with no CHANGELOG line; `build_zips.sh` runs the check first and ships CHANGELOG.md in both zips. Skills unchanged.
+
+## Release notes (Rod, Dec 14, 2026)
+
+Version notes go in `mack-fire-division/CHANGELOG.md`, one line per release at the bottom of its list, never in the plugin.json description (500 characters max or the install fails). The full rule is at the top of the CHANGELOG.
+
 ## Size check: run before every zip build
 
-`python3 -I plugins/check_skills.py` fails the build if any description is over 700 characters (house cap; Anthropic's hard cap is 1,024) or any SKILL.md body is over 500 lines. Descriptions are triggers only: what it does, when to use it, what it's not for. Rule: Division Hub, Maintenance (Rod, Dec 14, 2026).
+`python3 -I plugins/check_skills.py` fails the build if any description is over 700 characters (house cap; Anthropic's hard cap is 1,024), any SKILL.md body is over 500 lines, the plugin description is over 500 characters, or CHANGELOG.md has no line for the current version. `build_zips.sh` runs it first. Descriptions are triggers only: what it does, when to use it, what it's not for. Rule: Division Hub, Maintenance (Rod, Dec 14, 2026).
 
 ## Building the zips
 
