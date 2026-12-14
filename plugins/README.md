@@ -7,6 +7,8 @@
 - v1.0.7 (Dec 13): `mack-two-phase-plan-review` gets the plan scan step (scale check gates the markup, narrative on the cover, Phase B pipe scan) and bundled Sheet Scan in `scripts/sheetscan/`. Zip built from this folder; Rod installs it.
 - v1.0.8 (Dec 14): `mack-two-phase-plan-review` description cut to triggers only (960 to 679 characters; MTO added; Phase B is the first stop for design and shop drawings). `pm-design-review` split (Rod, Dec 14): its drawing checks (basis, flaw checklist, routing on paper) moved into Phase B (`Two-Phase Plan Review.md` section 4); the field half is renamed `pm-field-coordination` (coordination meetings, trade deviations, AHJ contingencies, inspections). Blind trigger tests: 18/18 routed right, 4 leans from neighbor descriptions.
 
+- v1.0.9 (Dec 14): `change-order-management` description gets a not-for line (comes last: Phase B checks a new design, `pm-field-coordination` does the field paperwork) and keeps inspector/AHJ demands beyond code or the approved design as COs (Rod). Blind trigger test: 12/12 routed as intended, 3 leans.
+
 ## Size check: run before every zip build
 
 `python3 -I plugins/check_skills.py` fails the build if any description is over 700 characters (house cap; Anthropic's hard cap is 1,024) or any SKILL.md body is over 500 lines. Descriptions are triggers only: what it does, when to use it, what it's not for. Rule: Division Hub, Maintenance (Rod, Dec 14, 2026).

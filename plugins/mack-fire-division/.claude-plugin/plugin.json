@@ -1,7 +1,7 @@
 {
   "name": "mack-fire-division",
-  "version": "1.0.8",
-  "description": "Mack Plumbing & Fire Suppression fire division skills: bid chain (bid intake, go/no-go, takeoff and plan review, pricing, QA, postmortem), PM, GC relationships, Greg capture, division hub and Rod's email voice. Exported Dec 4, 2026; v1.0.5 Dec 12, 2026; v1.0.6 Dec 12, 2026 (schedule diff owned by pm-schedule-tracking); v1.0.7 Dec 13, 2026 (plan scan and scale check first in Phase A, Sheet Scan bundled in mack-two-phase-plan-review); v1.0.8 Dec 14, 2026 (takeoff skill description cut to triggers only, 960 to 679 characters; Phase B first stop for shop drawings; pm-design-review split: drawing checks into Phase B, field half renamed pm-field-coordination).",
+  "version": "1.0.9",
+  "description": "Mack Plumbing & Fire Suppression fire division skills: bid chain (bid intake, go/no-go, takeoff and plan review, pricing, QA, postmortem), PM, GC relationships, Greg capture, division hub and Rod's email voice. Exported Dec 4, 2026; v1.0.5 Dec 12, 2026; v1.0.6 Dec 12, 2026 (schedule diff owned by pm-schedule-tracking); v1.0.7 Dec 13, 2026 (plan scan and scale check first in Phase A, Sheet Scan bundled in mack-two-phase-plan-review); v1.0.8 Dec 14, 2026 (takeoff skill description cut to triggers only, 960 to 679 characters; Phase B first stop for shop drawings; pm-design-review split: drawing checks into Phase B, field half renamed pm-field-coordination); v1.0.9 Dec 14, 2026 (change-order-management comes last: not-for line added, inspector/AHJ extras kept as COs).",
   "author": {
     "name": "Rod Gordon"
   }

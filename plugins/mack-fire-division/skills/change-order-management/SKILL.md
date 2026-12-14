@@ -1,6 +1,6 @@
 ---
 name: "change-order-management"
-description: "Protect and grow margin on sold jobs through disciplined change order handling. Use this skill whenever a live job's scope shifts — drawing revisions, field conflicts, GC-directed changes, added heads or relocations, schedule acceleration — or Rod asks about pricing a CO, writing a CO, whether something is a change, or a dispute over extra work."
+description: "Protects and grows margin on sold jobs through disciplined change order handling. Use whenever a live job's scope shifts: drawing revisions, GC-directed changes, added heads or relocations, an inspector or AHJ asking for more than code or the approved design (extra heads, a hose cabinet), schedule acceleration; or when Rod asks about pricing or writing a CO, whether something is a change, or a dispute over extra work. Comes last: not for checking a new design against the bid (Phase B in mack-two-phase-plan-review) or the field paperwork on a conflict (pm-field-coordination)."
 ---
 
 # Change Order Management
