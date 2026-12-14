@@ -29,6 +29,7 @@ To get them: `python3 build/extract_src.py <Rev 3 markup PDFs>` (markup Parts 2-
 - Fixture obstructions (Dec 7): 4 x widest dimension, 36 in. max, to the nearest edge (`build/fxrule.py`).
 - Heads 6 ft apart unless a full-height wall separates them; doors count as walls.
 - Check every traced outline against the sheet before solving (Dec 8 lesson).
+- Exterior soffits and canopies (Dec 14): covered only where more than 4 ft deep; if covered, dry heads. Measure the depth off the RCP or section.
 - Closet rule (Dec 13, CC-0026): a closet of 400 cu ft or less gets 1 head at the highest ceiling, without regard to obstructions (clear of the light when one head can be). Bigger closets with no clear spot are a Rod call.
 
 ## Plugin source
