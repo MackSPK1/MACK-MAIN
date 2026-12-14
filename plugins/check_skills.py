@@ -61,6 +61,15 @@ def check(path):
         warns.append(f"name '{name}' doesn't match folder '{skill}'")
     if body_lines > BODY_LINES:
         errors.append(f"body {body_lines} lines > {BODY_LINES} (split into reference files)")
+    try:
+        import yaml  # optional: catches an unquoted description with a colon that breaks the header
+        raw = re.match(r"^---\s*\n(.*?)\n---", text, re.S).group(1)
+        if not isinstance(yaml.safe_load(raw), dict):
+            errors.append("frontmatter doesn't parse as a YAML mapping")
+    except ImportError:
+        pass
+    except Exception as e:
+        errors.append(f"frontmatter YAML error: {str(e).splitlines()[0]}")
     if re.search(r"<[A-Za-z/][^>]*>", desc):
         errors.append("description contains an XML/HTML tag")
     return skill, len(desc), body_lines, len(name), errors, warns

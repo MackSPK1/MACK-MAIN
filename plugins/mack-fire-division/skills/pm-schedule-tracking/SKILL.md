@@ -51,7 +51,7 @@ When a GC schedule or revision lands, the diff happens here and only here; `manp
 ## Slippage triggers (raise these to Rod unprompted)
 
 - Actual hours burned ≥ estimated hours for an area that isn't finished (hours from the worked-hours source line in `Ground Truth.md`; Management Schedule counts run high, so say which source)
-- Inspection scheduled with open design ❌ items (`pm-design-review`)
+- Inspection scheduled with open design ❌ items (Phase B in `mack-two-phase-plan-review`, or `pm-field-coordination` once on site)
 - Fab delivery date later than the area's rough-in start
 - Two consecutive weeks of "waiting on GC" — escalate from super to GC's PM, in writing, friendly tone
 

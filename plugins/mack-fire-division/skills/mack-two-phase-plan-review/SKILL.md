@@ -1,6 +1,6 @@
 ---
 name: "mack-two-phase-plan-review"
-description: "Runs Mack's sprinkler bid takeoff and two-phase plan review. At bid: the bid scan and addendum, portal and RFI-answer checks, then Phase A (after bid-go-no-go, before bid-pricing-margin): plan scan with scale check, head count markup, material takeoff (MTO), code questions through Code Calls, and the numbered register. After award: Phase B checks the design and shop drawings against the bid. Use for run the bid scan, a plan set to take off or check, head count or markup, heads, footage, MTO, scale or code on a bid, an addendum, or shop drawings in. Not for field conflicts or failed inspections on a live job (pm-design-review) or ordering material (pm-material-logistics)."
+description: "Runs Mack's sprinkler bid takeoff and two-phase plan review. At bid: the bid scan and addendum, portal and RFI-answer checks, then Phase A (after bid-go-no-go, before bid-pricing-margin): plan scan with scale check, head count markup, material takeoff (MTO), code questions through Code Calls, and the numbered register. After award: Phase B checks the design and shop drawings against the bid. Use for run the bid scan, a plan set to take off or check, head count or markup, heads, footage, MTO, scale or code on a bid, an addendum, shop drawings in, or ok to fab. Not for live-job field work or inspections (pm-field-coordination) or ordering material (pm-material-logistics)."
 ---
 
 # Takeoff and Two-Phase Plan Review
@@ -16,7 +16,7 @@ The takeoff is where bids are won or lost before pricing starts. A pricing error
 - Whether to bid at all → `bid-go-no-go` (step 1: after intake, before the takeoff).
 - Building the bid price → `bid-pricing-margin`.
 - Checking the finished bid number before it goes out → `bid-review-qa`. Checking the quantities in someone else's takeoff stays here.
-- Design flaws or failed inspections on a job under construction → `pm-design-review`.
+- Field conflicts, trade deviations, AHJ contingencies or failed inspections on a job under construction → `pm-field-coordination`.
 - Code rulings themselves live in the Code Calls library, not in any skill (step 5).
 - Ordering, fab or deliveries on a sold job → `pm-material-logistics`. Material takeoff for a bid stays here.
 
@@ -38,7 +38,7 @@ Read these fresh every time from the Fire Division Library (Rod's Mack OneDrive,
 5. **Code questions go through Code Calls** (`Fire Division Library/Code Calls/_Index.md`, plus `AHJ Calls.md` for the job's town). Match found: cite the CC or AHJ number in the register. No match: log it as a **Draft** call with the question, sheet and what's at stake, carry it in the register as a numbered assumption or RFI marked "Draft CC-xxxx," and keep going; the bid doesn't wait. Rod closes Drafts with a citation in the Code Calls review. A Draft that moves the price goes on RED FLAGS. Rod is not the engineer of record.
 6. **Unfamiliar scope** (storage/ESFR, pumps, preaction, occupied retrofit, historic) goes on RED FLAGS and to the risk-pricing section of `bid-pricing-margin` before anything is priced.
 7. **Phase A ends** with the head count markup, the material takeoff and the register, closed out by its OPEN RFIs and VERIFY ON PLANS lists (`Two-Phase Plan Review.md` section 3). **Order (Rod, Dec 12, 2026): all of that before any price.** The register's assumptions become the qualifications, and an RFI answer can move the number. Then hand off to `bid-pricing-margin`, then `bid-review-qa`. A Claude misread found along the way goes on VERIFY ON PLANS marked "corrected," never fixed quietly.
-8. **Phase B ends** with every difference bucketed, then the full `pm-design-review`. Differences route to `change-order-management` (owner/AHJ changes), a diplomatic designer question, or `bid-postmortem` (our miss).
+8. **Phase B ends** with the flaw check done (`Two-Phase Plan Review.md` section 4: coverage, obstructions, attics, freeze, hydraulics, routing on paper), every difference bucketed, and the design cleared for fab or held. Then the job goes to `pm-field-coordination` for the trades, the AHJ and inspections. Differences route to `change-order-management` (owner/AHJ changes), a diplomatic designer question, or `bid-postmortem` (our miss).
 9. **Feed it back.** Show Rod any new `Lessons Learned/` entry (lesson file plus its `_Index.md` line) before saving it; never put a designer's name in it. If a takeoff or Phase B turns up something the checklist should catch next time, propose the new line for `Plan Review and Takeoff Checklist.md`.
 
 ## Plan scan: first thing in every Phase A (Rod, Dec 13, 2026)
@@ -128,6 +128,8 @@ DIFFERENCES: [line # | bid basis | design | % | bucket | next step]
 TRUSS / ARMOVERS: [truss profile in CAD received, areas over 4 in., fill or steel; armover count and areas]
 CLOSET TEMPS / PUMP ROOM BACKFLOW: [checks per Phase B steps 5-6]
 SHOP DRAWING SCAN: [scale check per view | pipe LF by size and fittings vs the designer's list]
+FLAWS FOUND: [numbered: sheet | issue | proposed fix | RFI to designer?]
 STOP-FAB ITEMS: [anything over 10% or open]
+CLEARED FOR FAB: yes / no: [what's blocking]
 LESSONS TO LOG: [drafts for Rod's OK]
 ```
