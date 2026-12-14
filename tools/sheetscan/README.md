@@ -30,6 +30,30 @@ Status per view:
 
 A MISMATCH reports the scale the dimensions say (`use_factor`), but don't use any number off that view until someone has looked at it. OCR sheets never rate above "check".
 
+### Real-sheet fixes (Dec 14, Commerce IV GMP set)
+
+Before these, every Commerce IV view came back INCONCLUSIVE. Revit exports trip three things:
+
+- **Gyp speckle hatch** (1-pt gray strokes) read as extension lines. Cuts shorter than 2 pts (or 0.3 x text size) are ignored.
+- **White text masks** (unstroked white fills behind text) are skipped when hunting for the dimension line.
+- **Half ticks.** Revit draws each tick as two halves that start on the dimension line. Ticks (30-60 deg, centered on or ending at the line) are tried before other cuts, so cabinet and wall lines don't get read as ends.
+- **Ceiling tags** (`GYP-1 9'-0"`, `ACT-1 8'-6"`) are heights, not dimensions. Skipped.
+
+### Ceiling tile grid as a ruler
+
+Speckle hatch = gyp ceiling. Squares or rectangles = ACT. On an RCP the ACT grid is a ruler: a 2 x 2 (or 2 x 4) grid has to measure 2 ft (or 4 ft) at the noted scale. `tilegrid.py` finds the grid on the raster (Revit exports ACT as a pattern fill, so there are no vector lines to count) and reports it per view as `check.tile_grid`.
+
+- Grid agrees and the view had no dimensions (UNCONFIRMED) -> CONFIRMED_WEAK.
+- Grid disagrees -> the note gives the scale the grid would need (`would_be_factor`). Look before using the view.
+
+| Sheet | Before | After |
+|---|---|---|
+| A-110 floor plan, 1/4" | INCONCLUSIVE | CONFIRMED (14/10 dims), 36 px/ft |
+| A-110 ceiling plan | INCONCLUSIVE | CONFIRMED (9/9) |
+| A-603 RCP, 1/8" | INCONCLUSIVE | CONFIRMED (27/23), 18 px/ft |
+| A-601 RCP | INCONCLUSIVE | CONFIRMED_WEAK: no dims, restroom ACT grid = 2.00 ft |
+| A-120 (3A) | INCONCLUSIVE | CONFIRMED (57/52 plan, 30/28 RCP) |
+
 ## Methods (tiers)
 
 1. **Vector** (default): text, lines, shapes and layers straight from the PDF.
@@ -84,7 +108,7 @@ python3 -m pytest -q tools/sheetscan/tests
 
 `tests/make_fixtures.py` builds synthetic sheets with known answers: a clean 1/4" + 1/8" + NTS sheet, a half-size print, a wrong scale note, a scanned copy, a shop drawing with a known pipe network, and the same rotated 90 degrees. All pass (Dec 13, 2026). A 60,000-path sheet scans in about 3 seconds.
 
-**Not yet tested on real plans.** First real runs: Commerce IV GMP sheets (head counts already hand-checked) and one finished shop drawing set with the designer's fitting list.
+**Real plans:** scale check run on the Commerce IV GMP sheets (Dec 14, below). Still needed: one finished shop drawing set with the designer's fitting list.
 
 ## Accuracy log
 
@@ -92,6 +116,9 @@ Gut odds before real testing (Dec 13, 2026), not measured: text and tags ~98%; s
 
 | Date | Job | Sheet | Item | Sheet Scan | Check source | Check value | Diff | Notes |
 |---|---|---|---|---|---|---|---|---|
+| 12-14-26 | Commerce IV | A-110 1A | scale, plan + RCP | CONFIRMED 36 px/ft | headcount tools (hand-checked Rev 3) | 36 px/ft | 0 | was INCONCLUSIVE before real-sheet fixes |
+| 12-14-26 | Commerce IV | A-603 | scale | CONFIRMED 18 px/ft | commons markup (Rev 3) | 18 px/ft | 0 | |
+| 12-14-26 | Commerce IV | A-601 | scale | CONFIRMED_WEAK (ACT grid 2.00 ft) | commons markup (Rev 3) | 18 px/ft | 0 | no dims on view; grid is the only witness |
 
 ## Notes
 
