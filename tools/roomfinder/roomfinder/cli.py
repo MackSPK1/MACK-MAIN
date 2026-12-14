@@ -79,6 +79,44 @@ def md(out, sheet_label):
     return "\n".join(L)
 
 
+RATE_ROWS = (  # suggested Greg Rates row by room name: a suggestion for Rod, never a price
+    (("GARAGE", "PARKING"), "D10/D11 ordinary hazard garage (open = dry D10, heated = wet D11)"),
+    (("RETAIL", "COMMERCIAL", "TENANT"), "D12 ordinary hazard retail / commercial"),
+    (("ATTIC", "INTERSTITIAL"), "D7-D9 attic / interstitial: Rod's call"),
+    (("MECH", "ELEC", "TRASH", "STORAGE", "STOR.", "BOILER", "PUMP", "RISER", "IT ", "IDF", "MDF"), "Rod picks (OH?)"),
+)
+
+
+def rate_hint(name):
+    up = name.upper() + " "
+    for words, row in RATE_ROWS:
+        if any(w in up for w in words):
+            return row
+    return "D6 light hazard floors"
+
+
+def roomcount_csv(out, path):
+    """Paste-ready block for the Room Count sheet: A (room) and B (sq ft, heavy), plus a suggested rate row."""
+    import csv
+    small = []
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Room or area", "Sq ft", "Suggested rate (Greg Rates row)"])
+        for v in out["views"]:
+            m = re.search(r"UNIT\s+([0-9A-Z-]+)", v["title"] or "", re.I)
+            pre = (m.group(1) + " ") if m else ""
+            for r in v["rooms"]:
+                p0 = "" if r["numbers"] and r["numbers"][0].startswith(pre.strip() + "-") else pre
+                label = f"{p0}{' '.join(r['numbers'])} {r['name']}".replace("  ", " ").strip()
+                if not r["numbers"]:
+                    label += " (check)"
+                if r["area_sf"] < 10 and not r["numbers"]:
+                    small.append(f"{label} {r['area_sf']} sf")
+                    continue
+                w.writerow([label, round(r["area_sf"]), rate_hint(r["name"])])
+    return small
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Rooms off a reflected ceiling plan.")
     ap.add_argument("pdf")
@@ -130,7 +168,12 @@ def main(argv=None):
                              "wall_heights": wh, **res})
     jp = os.path.join(a.out, f"{stem}_rooms.json")
     json.dump(out, open(jp, "w"), indent=1)
-    open(os.path.join(a.out, f"{stem}_rooms.md"), "w").write(md(out, stem))
+    small = roomcount_csv(out, os.path.join(a.out, f"{stem}_roomcount.csv"))
+    text = md(out, stem)
+    if small:
+        text += "\n\nLeft out of the Room Count CSV (untagged, under 10 sf: chases, shafts, wall cavities - check):\n" + \
+            "\n".join(f"- {x}" for x in small) + "\n"
+    open(os.path.join(a.out, f"{stem}_rooms.md"), "w").write(text)
     for v in out["views"]:
         print(f"{stem}: {v['title']}: {v['summary']}")
     return 0

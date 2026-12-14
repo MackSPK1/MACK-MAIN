@@ -269,6 +269,47 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
     bh = bridges(walls, img, "h")
     bv = bridges(walls.T, img.T, "v").T
     W = walls | bh | bv
+
+    # hatch density (vector short strokes) for the gyp speckle
+    speck = []
+    for d in page.get_drawings():
+        if d["type"] != "s" or not view.bbox.intersects(d["rect"]) or (d.get("width") or 0) > 0.6:
+            continue
+        for it in d["items"]:
+            if it[0] == "l" and math.dist(it[1], it[2]) < 1.6:
+                speck.append(view.p2w((it[1].x + it[2].x) / 2, (it[1].y + it[2].y) / 2))
+    speck = np.array(speck).reshape(-1, 2)
+
+    # A filled band with ceiling hatch inside is ceiling, not wall: a soffit, bulkhead or beam drawn as two
+    # lines across a room (Commerce IV 2C/2D master bedrooms). Open it back up, with its own two thin lines,
+    # so the room stays whole, and flag it (heads may be needed both sides).
+    soffits = []
+    fill = W & ~walls
+    if len(speck):
+        sp_in = speck[(speck[:, 0] >= 0) & (speck[:, 0] < W.shape[1]) & (speck[:, 1] >= 0) & (speck[:, 1] < W.shape[0])]
+        spm = np.zeros(W.shape, np.int32)
+        np.add.at(spm, (sp_in[:, 1].astype(int), sp_in[:, 0].astype(int)), 1)
+        flab, nf = ndi.label(fill)
+        thick = ndi.binary_opening(walls, structure=np.ones((4, 4)))
+        for i, sl in enumerate(ndi.find_objects(flab), 1):
+            comp = flab[sl] == i
+            a_sf = comp.sum() / ppf ** 2
+            if a_sf < 2:
+                continue
+            hh, ww = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            if max(hh, ww) <= L or min(hh, ww) > 1.5 * ppf:
+                continue  # door-width bands stay closed (doors count as walls), wide bands aren't a soffit line pair
+            dens = spm[sl][comp].sum() / a_sf * (view.ppf144 / 36.0) ** 2
+            if dens < 3:
+                continue
+            y0, y1 = max(sl[0].start - 4, 0), min(sl[0].stop + 4, W.shape[0])
+            x0, x1 = max(sl[1].start - 4, 0), min(sl[1].stop + 4, W.shape[1])
+            near = np.zeros(W.shape, bool)
+            near[sl][comp] = True
+            near[y0:y1, x0:x1] = ndi.binary_dilation(near[y0:y1, x0:x1], iterations=4)
+            W[near & (fill | (walls & ~thick))] = False
+            soffits.append({"mask_slice": (slice(y0, y1), slice(x0, x1)), "width_ft": round(min(hh, ww) / ppf, 1),
+                            "length_ft": round(max(hh, ww) / ppf, 1)})
     free = ndi.binary_opening(~W, structure=np.ones((int(SLOT_FT * ppf),) * 2))
     rlab, nr = ndi.label(free)
     H, Wd = free.shape
@@ -367,15 +408,6 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
                     break
         ceil_texts.append({"type": typ, "height_ft": hgt, "_w": view.p2w(*_c(bx))})
 
-    # hatch density (vector short strokes) for the gyp speckle
-    speck = []
-    for d in page.get_drawings():
-        if d["type"] != "s" or not view.bbox.intersects(d["rect"]) or (d.get("width") or 0) > 0.6:
-            continue
-        for it in d["items"]:
-            if it[0] == "l" and math.dist(it[1], it[2]) < 1.6:
-                speck.append(view.p2w((it[1].x + it[2].x) / 2, (it[1].y + it[2].y) / 2))
-    speck = np.array(speck).reshape(-1, 2)
 
     from sheetscan.tilegrid import find_grids  # noqa: E402 (path set by the CLI)
 
@@ -434,6 +466,10 @@ def find_rooms(page, view, door_max_ft=DOOR_MAX_FT):
         label = " / ".join(dict.fromkeys(names)) if names else ""
         if not nums:
             flags.append("untagged space")
+        for so in soffits:
+            if m[so["mask_slice"]].any():
+                flags.append(f"soffit or beam band across the room ({so['width_ft']:g} ft wide, {so['length_ft']:g} ft "
+                             "long, hatched, not a wall): check depth on the sections - heads both sides if it obstructs")
         if i in pinched:
             flags.append(f"ran out of the view through an opening the wall pass missed; cut off at a "
                          f"{pinched[i]:g} ft neck: check this outline against the sheet")
