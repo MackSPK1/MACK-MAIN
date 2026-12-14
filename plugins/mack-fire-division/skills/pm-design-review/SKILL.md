@@ -1,6 +1,6 @@
 ---
 name: "pm-design-review"
-description: "Catch fire sprinkler design flaws before they become field rework — NFPA 13/13R applicability, head coverage and obstructions, pipe routing through structure, and coordination with other mechanical trades (duct, plumbing, electrical). Use whenever shop drawings arrive, a design goes to fab, Rod mentions a routing conflict, a failed inspection, an RFI about design, or anything about NFPA 13, 13R, or Ohio code on a live job. After award, run Phase B in mack-two-phase-plan-review first. Code rulings live in the Code Calls library."
+description: "Catch fire sprinkler design flaws before they become field rework — NFPA 13/13R applicability, head coverage and obstructions, pipe routing through structure, and coordination with other mechanical trades (duct, plumbing, electrical). Use when a design goes to fab, Rod mentions a routing conflict, a failed inspection, an RFI about design, or anything about NFPA 13, 13R, or Ohio code on a live job. New design or shop drawings go to Phase B in mack-two-phase-plan-review first. Code rulings live in the Code Calls library."
 ---
 
 # Design Review & Trade Coordination
@@ -16,7 +16,7 @@ description: "Catch fire sprinkler design flaws before they become field rework 
 - Right standard? 13R is limited to qualifying residential occupancies within height limits — verify the building qualifies under the OBC edition the AHJ enforces; podium buildings often mean 13 below the deck and 13R above `[VERIFY WITH DESIGNER/AHJ per job]`.
 - **Code editions** the design is drawn to match the bid basis (OBC year, NFPA 13 edition). If the AHJ is enforcing a newer edition than the contract, that's a change — flag it to `change-order-management` now.
 - Design basis matches the bid: hazard classifications, density/remote area, water supply data (stale flow tests get retested), pump assumptions.
-- **Compare design to estimate:** head count and pipe footage vs. what was bid. A design 15% over the takeoff is either a bid problem (postmortem it) or a design problem (challenge it now, not at closeout).
+- **Compare design to estimate:** head count and pipe footage vs. what was bid. A design more than 10% over the bid basis on any system stops fab (Playbook audit log, Nov 9, 2026) and is either a bid problem (postmortem it) or a design problem (challenge it now, not at closeout).
 
 ## Review 2 — The flaw checklist (mark ✅/⚠️/❌ per sheet)
 
