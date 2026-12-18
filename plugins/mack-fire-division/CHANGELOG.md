@@ -19,3 +19,4 @@
 - v1.0.10 Dec 14, 2026 (both v1.0.8 lines and v1.0.9 in one release).
 - v1.0.11 Dec 14, 2026 (Phase A extras scanner bundled: fire backflow, stairs and standpipes, riser, incoming main, freeze / dry areas).
 - v1.0.12 Dec 14, 2026: descriptions trimmed for headroom under the 700 cap: mack-two-phase-plan-review 678 to 565, pm-field-coordination 660 to 555. Same triggers; detail stays in the bodies. Published to the Library Dec 14.
+- v1.0.13 Dec 18, 2026: bid-pricing-margin, bid-review-qa, bid-postmortem: extras quoted (Quoted Y/N), deal terms as adjusters, heads heavy with no price pad, big-box split, blind-bid score. Built in a cloud session.

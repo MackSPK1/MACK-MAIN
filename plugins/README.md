@@ -14,6 +14,7 @@
 
 - v1.0.11 republished (Dec 14): the plugin description had grown to 920 characters with the version history and the install refused it (500 max). Description cut to 309; history moved to `mack-fire-division/CHANGELOG.md`; `check_skills.py` now fails a plugin description over 500 or a version with no CHANGELOG line; `build_zips.sh` runs the check first and ships CHANGELOG.md in both zips. Skills unchanged.
 - v1.0.12 (Dec 14, published to the Library the same morning): `mack-two-phase-plan-review` 678 to 565 characters and `pm-field-coordination` 660 to 555, headroom under the 700 cap.
+- v1.0.13 (Dec 18, first release from a cloud session): blind-bid calibration rules in `bid-pricing-margin`, `bid-review-qa` and `bid-postmortem`: every extra Quoted = Y or the bid stays NOT READY; deal terms (FBE/CSB participation, BABA, flange-based scope) are adjusters; heads run 0 to +10% heavy and the price carries no negotiation pad; big box splits ESFR/storage (laid out) from plain uprights ($/sf); closeouts read Greg's SOV and price in today's labor dollars; blind-bid score goes to `Claude Scorecard.md`. Workbook copies from the cloud are made by editing the real file and uploaded beside the master (Rod, Dec 18).
 
 ## Release notes (Rod, Dec 14, 2026)
 

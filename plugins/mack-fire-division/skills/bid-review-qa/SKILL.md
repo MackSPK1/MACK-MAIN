@@ -16,7 +16,7 @@ For each checklist line, report **✅ OK / ⚠️ caution / ❌ blocker** with a
 ## On top of the checklist, every time
 
 1. **Mack's own lessons.** Read `Lessons Learned/_Index.md` and open the lesson files matching this building type, GC, AHJ (town) or system. For each, say where this bid handles it — or flag it ⚠️.
-2. **History check.** Compare $/sf and $/head against similar jobs in `Lessons Learned/Bid Results and Closeouts.md` and the Job History tab of the pricing workbook. More than 20% off: explain why or find the error.
+2. **History check.** Compare $/sf and $/head against similar jobs in `Lessons Learned/Bid Results and Closeouts.md` and the Job History tab of the pricing workbook. More than 20% off: explain why or find the error. Old jobs sold labor at $80-95/hr; compare them in today's labor dollars (Job History AW:BB) before calling a gap.
 3. **House rules.** Check the number against the confirmed house estimating rules in `Ground Truth.md` (rates, spacing, inclusions, minimum job). A bid that breaks a house rule needs a written reason.
 4. **GC terms.** Look up the GC in the GC Playbook tab of `GC Book/Mack_Contract_Conflict_Database.xlsx` and in the GC's own file in `GC Book/`. Clauses Mack usually loses get priced or qualified, not hoped away.
 5. **Math independently.** Recompute extensions and totals fresh. Never trust the original file's totals.
@@ -31,7 +31,9 @@ Say so, then run this short list of the ones that cost real money, and note that
 - Design and permit carried, and not knocked out by a stale boilerplate exclusion.
 - Standing exclusions stated (wiring, fire alarm, extinguishers, cabinets, underground).
 - Every takeoff assumption is a written qualification; drawing list and dates stated; validity and escalation stated.
-- The Bid Checker's status line reads READY.
+- The Bid Checker's status line reads READY, and no extra rides on a placeholder: every extra with a quantity is Quoted = Y (Rod, Dec 18, 2026).
+- Deal terms read off the invitation and front end (participation, BABA, flange-based scope) and priced as adjusters or written as qualifications.
+- Head count runs heavy (0 to +10% over the layout or plan count) and the price carries no separate negotiation pad (Rod, Dec 18, 2026).
 - Margin and reasoning logged; Scott has seen anything non-vanilla.
 
 ## Output
